@@ -1,6 +1,6 @@
 # Changelog
 
-## Next version
+## 0.5.1
 
 - The author shown in the mod list is now PotterPlaysGames.
 
