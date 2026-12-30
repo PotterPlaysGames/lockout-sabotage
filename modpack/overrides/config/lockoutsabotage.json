@@ -1,0 +1,94 @@
+{
+  "goalsPerSabotage": 3,
+  "maxSabotagesPerTeam": 5,
+  "secondsToChoose": 15,
+  "choices": 3,
+  "target": "RANDOM_TEAM",
+  "avoidClashes": true,
+  "mysteryBox": true,
+  "escape": "CURE",
+  "hiddenSquareChance": 100,
+  "stealing": true,
+  "hiddenSquareReturns": true,
+  "vampireKills": false,
+  "excludedHandicaps": [
+    "inverted_vision",
+    "stiff_neck",
+    "dyslexia",
+    "paraplegia"
+  ],
+  "clashingHandicaps": [
+    [
+      "paraplegia",
+      "amputated_leg",
+      "reduced_mobility",
+      "asthma",
+      "hypotension",
+      "poor_circulation",
+      "claustrophobia",
+      "slow_reflexes",
+      "monster_phobia",
+      "sneezing",
+      "sleep_apnea",
+      "magnet_feet",
+      "drunk",
+      "narcolepsy",
+      "sleepwalking",
+      "jump_curse",
+      "spatial_disorientation",
+      "hoarder"
+    ],
+    [
+      "blind",
+      "color_blind",
+      "myopia",
+      "hyperopia",
+      "tunnel_vision",
+      "phantom_light",
+      "visual_agnosia",
+      "migraine",
+      "derealization",
+      "double_vision",
+      "inverted_vision",
+      "scoliosis",
+      "vertigo"
+    ],
+    [
+      "arthritis",
+      "broken_arm",
+      "hand_tremors",
+      "muscle_weakness",
+      "stage_fright"
+    ],
+    [
+      "parkinsons",
+      "tourettes",
+      "cerebral_palsy",
+      "seizures",
+      "hiccups",
+      "sneezing",
+      "stiff_neck",
+      "vertigo",
+      "spatial_disorientation"
+    ],
+    [
+      "adhd",
+      "sticky_hand",
+      "dementia",
+      "clumsiness"
+    ],
+    [
+      "vampire",
+      "armor_intolerance"
+    ],
+    [
+      "hoarder",
+      "kleptomania"
+    ],
+    [
+      "picky_eater",
+      "diabetes"
+    ]
+  ],
+  "version": 2
+}

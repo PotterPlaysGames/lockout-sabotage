@@ -1,0 +1,3 @@
+version:5136
+key_key.voice_chat:key.keyboard.period
+key_key.mute_microphone:key.keyboard.comma

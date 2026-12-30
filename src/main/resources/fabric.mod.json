@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "lockoutsabotage",
+  "version": "${version}",
+  "name": "Lockout Sabotage",
+  "description": "Complete lockout goals, then pick handicaps to inflict on the other team.",
+  "authors": ["PotterPlaysGames"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["io.github.potterplaysgames.lockoutsabotage.LockoutSabotage"],
+    "client": ["io.github.potterplaysgames.lockoutsabotage.client.LockoutSabotageClient"]
+  },
+  "mixins": [
+    "lockoutsabotage.mixins.json",
+    {
+      "config": "lockoutsabotage.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~${minecraft_version}",
+    "java": ">=25",
+    "fabric-api": "*",
+    "yet-another-minecraft-bingo": "${bingo_version}",
+    "handicap": "${handicap_version}"
+  }
+}

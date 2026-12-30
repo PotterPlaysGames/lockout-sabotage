@@ -1,0 +1,144 @@
+{
+  "author": "PotterPlaysGames",
+  "files": [
+    {
+      "fileID": 10567610,
+      "projectID": 508933,
+      "required": true
+    },
+    {
+      "fileID": 10159657,
+      "projectID": 546670,
+      "required": true
+    },
+    {
+      "fileID": 10505940,
+      "projectID": 915902,
+      "required": true
+    },
+    {
+      "fileID": 10160522,
+      "projectID": 60089,
+      "required": true
+    },
+    {
+      "fileID": 10397099,
+      "projectID": 248787,
+      "required": true
+    },
+    {
+      "fileID": 10227847,
+      "projectID": 531761,
+      "required": true
+    },
+    {
+      "fileID": 10686457,
+      "projectID": 407206,
+      "required": true
+    },
+    {
+      "fileID": 10449697,
+      "projectID": 470193,
+      "required": true
+    },
+    {
+      "fileID": 10305822,
+      "projectID": 326652,
+      "required": true
+    },
+    {
+      "fileID": 10144430,
+      "projectID": 448233,
+      "required": true
+    },
+    {
+      "fileID": 10526160,
+      "projectID": 306612,
+      "required": true
+    },
+    {
+      "fileID": 10234897,
+      "projectID": 367706,
+      "required": true
+    },
+    {
+      "fileID": 8910991,
+      "projectID": 882495,
+      "required": true
+    },
+    {
+      "fileID": 10648812,
+      "projectID": 1758595,
+      "required": true
+    },
+    {
+      "fileID": 10391964,
+      "projectID": 455508,
+      "required": true
+    },
+    {
+      "fileID": 10467780,
+      "projectID": 238222,
+      "required": true
+    },
+    {
+      "fileID": 10189114,
+      "projectID": 32274,
+      "required": true
+    },
+    {
+      "fileID": 10229805,
+      "projectID": 410295,
+      "required": true
+    },
+    {
+      "fileID": 10715484,
+      "projectID": 1915123,
+      "required": true
+    },
+    {
+      "fileID": 10229802,
+      "projectID": 938643,
+      "required": true
+    },
+    {
+      "fileID": 10459389,
+      "projectID": 1689768,
+      "required": true
+    },
+    {
+      "fileID": 10150741,
+      "projectID": 394468,
+      "required": true
+    },
+    {
+      "fileID": 10145868,
+      "projectID": 235577,
+      "required": true
+    },
+    {
+      "fileID": 10385801,
+      "projectID": 416089,
+      "required": true
+    },
+    {
+      "fileID": 10154149,
+      "projectID": 667299,
+      "required": true
+    }
+  ],
+  "manifestType": "minecraftModpack",
+  "manifestVersion": 1,
+  "minecraft": {
+    "modLoaders": [
+      {
+        "id": "fabric-0.20.1",
+        "primary": true
+      }
+    ],
+    "version": "26.4"
+  },
+  "name": "Bingo: Lockout Sabotage",
+  "overrides": "overrides",
+  "version": "0.2.0"
+}

@@ -1,0 +1,10 @@
+name: Idea
+description: A new sabotage, setting or twist
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What is your idea?
+    validations:
+      required: true

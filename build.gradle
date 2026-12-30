@@ -1,0 +1,98 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+    archivesName = 'lockoutsabotage'
+}
+
+repositories {
+    // Yet Another Bingo's API, published by its author. 48318565 is its GitLab project id (horrificdev/bingo).
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'Yet Another Bingo'
+                url = 'https://gitlab.com/api/v4/projects/48318565/packages/maven'
+            }
+        }
+        filter { includeGroup 'me.jfenn.bingo' }
+    }
+    // The full Yet Another Bingo mod, for running the game from Gradle
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'Modrinth'
+                url = 'https://api.modrinth.com/maven'
+            }
+        }
+        filter { includeGroup 'maven.modrinth' }
+    }
+}
+
+loom {
+    // Compiles client-only code separately, so server code cannot touch it by accident
+    splitEnvironmentSourceSets()
+
+    mods {
+        lockoutsabotage {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.client
+        }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+    // Compile against the API only. At runtime it comes from inside the full mod.
+    compileOnly("me.jfenn.bingo:api:${project.bingo_version}") { transitive = false }
+    compileOnly 'org.jetbrains.kotlin:kotlin-stdlib:2.4.21' // the API is written in Kotlin
+    localRuntime "maven.modrinth:yet-another-minecraft-bingo:${project.bingo_version}+mc${project.minecraft_version}"
+
+    // Handicap from libs/, which git ignores
+    compileOnly fileTree(dir: 'libs', include: 'handicap-*.jar')
+    localRuntime fileTree(dir: 'libs', include: '*.jar')
+
+    testImplementation platform('org.junit:junit-bom:6.0.3')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+processResources {
+    def props = [
+            version          : project.version,
+            minecraft_version: project.minecraft_version,
+            bingo_version    : project.bingo_version,
+            handicap_version : project.handicap_version,
+    ]
+    inputs.properties props
+
+    filesMatching('fabric.mod.json') {
+        expand props
+    }
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 25
+}
+
+test {
+    useJUnitPlatform()
+}
+
+// Ships the license inside the mod
+jar {
+    from('LICENSE') {
+        rename { 'LICENSE_lockoutsabotage' }
+    }
+}
