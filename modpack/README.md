@@ -1,17 +1,17 @@
 # Bingo: Lockout Sabotage
 
-The settings of the modpack, version 0.2.0, for Minecraft 26.4 on Fabric.
+The settings of the modpack, version 0.2.1, for Minecraft 26.4 on Fabric.
 
 ![Picking a sabotage in the modpack](media/2-pick-a-sabotage.jpg)
 
 - `overrides/`: the settings both versions share, and the themed menu of the CurseForge version
 - `curseforge/`: the CurseForge manifest and mod list
-- `modrinth/`: the Modrinth index. That version uses the normal Minecraft menu.
+- `modrinth/`: the Modrinth index, still on 0.2.0. That version uses the normal Minecraft menu.
 - `server/`: start files, settings and instructions for a dedicated server. Its Bingo config also has `isLobbyMode` set to true.
 
 There are no mods in here. To build a pack, add these to `overrides/`:
 
-- **CurseForge:** `mods/` with Yet Another Bingo, and `shaderpacks/` with Complementary Unbound
+- **CurseForge:** `mods/` with Yet Another Bingo
 - **Modrinth:** `mods/` with Lockout Sabotage
 
 ## What the settings do

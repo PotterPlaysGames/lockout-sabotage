@@ -1,4 +1,4 @@
-BINGO: LOCKOUT SABOTAGE - SERVER PACK 0.2.0
+BINGO: LOCKOUT SABOTAGE - SERVER PACK 0.2.1
 Minecraft 26.4, Fabric Loader 0.20.1, Java 25
 
 WARNING: Bingo makes a new world for every match and DELETES THE OLD ONE.

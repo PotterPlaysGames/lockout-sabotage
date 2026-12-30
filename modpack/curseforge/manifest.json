@@ -92,7 +92,7 @@
       "required": true
     },
     {
-      "fileID": 10715484,
+      "fileID": 10750677,
       "projectID": 1915123,
       "required": true
     },
@@ -125,6 +125,11 @@
       "fileID": 10154149,
       "projectID": 667299,
       "required": true
+    },
+    {
+      "fileID": 10018768,
+      "projectID": 385587,
+      "required": true
     }
   ],
   "manifestType": "minecraftModpack",
@@ -140,5 +145,5 @@
   },
   "name": "Bingo: Lockout Sabotage",
   "overrides": "overrides",
-  "version": "0.2.0"
+  "version": "0.2.1"
 }
