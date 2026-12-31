@@ -1,4 +1,4 @@
-BINGO: LOCKOUT SABOTAGE - SERVER PACK 0.2.1
+BINGO: LOCKOUT SABOTAGE - SERVER PACK 0.2.2
 Minecraft 26.4, Fabric Loader 0.20.1, Java 25
 
 WARNING: Bingo makes a new world for every match and DELETES THE OLD ONE.
@@ -25,4 +25,5 @@ If you host from home, forward these ports in your router:
 - 24454 UDP for voice chat
 
 PLAY
-Everyone starts in the bingo lobby. Pick teams, change the settings on the wall if you like, and press START.
+Everyone starts in the bingo lobby. Pick teams, change the settings if you like, and press START.
+The red Sabotage button on the wall has the settings for sabotages.

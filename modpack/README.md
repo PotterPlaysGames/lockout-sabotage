@@ -1,6 +1,6 @@
 # Bingo: Lockout Sabotage
 
-The settings of the modpack, version 0.2.1, for Minecraft 26.4 on Fabric.
+The settings of the modpack, version 0.2.2, for Minecraft 26.4 on Fabric.
 
 ![Picking a sabotage in the modpack](media/2-pick-a-sabotage.jpg)
 

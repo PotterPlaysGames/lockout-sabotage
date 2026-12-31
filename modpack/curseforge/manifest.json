@@ -92,7 +92,7 @@
       "required": true
     },
     {
-      "fileID": 10750677,
+      "fileID": 10762233,
       "projectID": 1915123,
       "required": true
     },
@@ -145,5 +145,5 @@
   },
   "name": "Bingo: Lockout Sabotage",
   "overrides": "overrides",
-  "version": "0.2.1"
+  "version": "0.2.2"
 }
