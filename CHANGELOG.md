@@ -34,6 +34,10 @@
 
 - **Distant Horizons when hosting:** it kept working on the old world after Next Round, so far terrain was missing in the new one.
 
+- **JourneyMap:** it kept showing the map of earlier rounds. Every new world now starts with an empty map.
+
+- **Prosopagnosia:** JourneyMap still showed what mobs and players really look like. Its icons now match their disguises.
+
 - **Handicap's lists:** this mod's own handicaps, such as Musical Chairs, were missing on screen and in the inventory.
 
 - **Kleptomania:** you could still get rid of items with the TrashSlot mod. Its slot is now hidden and its keys do nothing until Kleptomania is gone.

@@ -113,6 +113,7 @@ There is no "goal completed" event, so `BingoLink` checks the cards at the end o
 - `ExtrasInLists` on the client puts them in Handicap's two lists, through mixins on Handicap's own classes. Handicap has no API for that, so check it when Handicap updates.
 - `SwapReturn` brings Musical Chairs victims back to where the last swap put them if they die. It lets them go if that spot is unsafe or they die again within 15 seconds.
 - Distant Horizons keeps its terrain when Bingo makes a new world, and since 26.4 servers do not tell the client which world it is in. `WorldId` gives each world an id and `DistantHorizonsLink` gives each id its own folder.
+- JourneyMap has the same problem. `JourneyMapLink` gives each id its own map folder, but only in worlds that Bingo replaces, so that players keep the maps of their ordinary worlds. It also gives JourneyMap the disguises of Prosopagnosia. All of it goes through optional mixins on JourneyMap's own classes, so check it when JourneyMap updates.
 - TrashSlot, which the modpack has, would get around Kleptomania. Two optional mixins turn it off, one on each side.
 - Rejected: Chicken Magnet, and Butterfingers (too close to ADHD and Dementia)
 

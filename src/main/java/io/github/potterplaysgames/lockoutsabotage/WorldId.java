@@ -8,7 +8,9 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerConfigurationConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerConfigurationNetworking;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.LevelResource;
@@ -18,10 +20,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.concurrent.ThreadLocalRandom;
 
-/** Gives every world that Bingo makes its own id, for {@link DistantHorizonsLink}. */
+/** Gives every world that Bingo makes its own id, for map mods. */
 final class WorldId {
     private static final Identifier FIRST = LockoutSabotage.id("before_distant_horizons");
     /** Only there if Bingo has run with a lobby in this world, which is also when it makes new worlds. */
+    private static final ResourceKey<Level> LOBBY_LEVEL =
+            ResourceKey.create(Registries.DIMENSION, Identifier.fromNamespaceAndPath("bingo", "lobby"));
     private static final String LOBBY = "dimensions/bingo/lobby";
     private static final String TERRAIN = "dimensions/minecraft/overworld/data/DistantHorizons.sqlite";
 
@@ -54,14 +58,14 @@ final class WorldId {
                 DistantHorizonsLink.setWorldId(id);
                 server.getPlayerList().getPlayers().stream()
                         .filter(player -> ServerPlayNetworking.canSend(player, WorldIdPayload.TYPE))
-                        .forEach(player -> ServerPlayNetworking.send(player, new WorldIdPayload(id)));
+                        .forEach(player -> ServerPlayNetworking.send(player, new WorldIdPayload(id, true)));
             }
             loadedOnce = true;
         });
         // Before they join, because their game opens the folder as soon as they do
         ServerConfigurationConnectionEvents.CONFIGURE.register((handler, server) -> {
             if (id != null && ServerConfigurationNetworking.canSend(handler, WorldIdPayload.TYPE)) {
-                ServerConfigurationNetworking.send(handler, new WorldIdPayload(id));
+                ServerConfigurationNetworking.send(handler, new WorldIdPayload(id, server.getLevel(LOBBY_LEVEL) != null));
             }
         });
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> DistantHorizonsLink.setWorldId(null));

@@ -12,6 +12,10 @@
     "HandicapListsMixin",
     "HandicapMixin",
     "InventoryPanelMixin",
+    "JourneyMapEntitiesMixin",
+    "JourneyMapFaceMixin",
+    "JourneyMapFolderMixin",
+    "JourneyMapIconMixin",
     "TrashSlotConfigMixin"
   ]
 }

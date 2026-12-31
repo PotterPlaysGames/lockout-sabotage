@@ -6,10 +6,6 @@ import net.minecraft.server.level.ServerLevel;
 import java.io.File;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Proxy;
-import java.nio.file.Path;
-import java.util.Arrays;
-import java.util.Comparator;
-import java.util.regex.Pattern;
 
 /**
  * Stops the Distant Horizons mod from showing the terrain of earlier rounds. It saves what it has seen in one folder
@@ -20,11 +16,6 @@ import java.util.regex.Pattern;
  */
 public final class DistantHorizonsLink {
     private static final String API = "com.seibel.distanthorizons.api.";
-    private static final String FOLDER = "world-";
-    /** The id comes from the server and ends up in a path, so accept nothing else. */
-    private static final Pattern VALID_ID = Pattern.compile("[0-9a-f]{16}");
-    /** Earlier worlds never come back, and their terrain can take a lot of space. */
-    private static final int KEEP = 3;
 
     /** Null to leave the folder alone. Distant Horizons can ask from its own threads. */
     private static volatile String worldId;
@@ -33,7 +24,7 @@ public final class DistantHorizonsLink {
     }
 
     public static void setWorldId(String id) {
-        worldId = id != null && VALID_ID.matcher(id).matches() ? id : null;
+        worldId = WorldFolders.check(id);
     }
 
     static void register() {
@@ -83,35 +74,6 @@ public final class DistantHorizonsLink {
     /** @return null to leave it alone */
     private static File folderFor(File original) {
         String id = worldId;
-        if (id == null) {
-            return null;
-        }
-        File folder = new File(original, FOLDER + id);
-        // Now, so it counts as the newest one
-        if (!folder.isDirectory() && !folder.mkdirs()) {
-            return null;
-        }
-        folder.setLastModified(System.currentTimeMillis());
-        deleteOld(original.toPath());
-        return folder;
-    }
-
-    private static void deleteOld(Path parent) {
-        File[] worlds = parent.toFile().listFiles(file -> file.isDirectory() && file.getName().startsWith(FOLDER)
-                && VALID_ID.matcher(file.getName().substring(FOLDER.length())).matches());
-        if (worlds == null) {
-            return;
-        }
-        Arrays.sort(worlds, Comparator.comparingLong(File::lastModified).reversed());
-        Arrays.stream(worlds).skip(KEEP).forEach(DistantHorizonsLink::deleteFolder);
-    }
-
-    /** Only the files directly in it, which is all Distant Horizons makes. Skips any that are still in use. */
-    private static void deleteFolder(File folder) {
-        File[] files = folder.listFiles(File::isFile);
-        if (files != null) {
-            Arrays.stream(files).forEach(File::delete);
-        }
-        folder.delete();
+        return id == null ? null : WorldFolders.open(original, id);
     }
 }
