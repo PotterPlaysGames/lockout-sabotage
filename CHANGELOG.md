@@ -2,23 +2,43 @@
 
 ## 0.6.0
 
+### Added
+
 - **Pick your poison:** play alone or as one team, and you now pick handicaps for yourself. Finishing a line cures one, and the hidden square cures them all. Works with or without Lockout, and with Bingo's other modes. To play normal bingo when alone, set "Sabotages" to "2+ teams".
-- **Turn sabotages off:** the same setting can turn them off completely, even mid-match.
-- **Sabotages wait for the other team:** if everyone else has left, yours is kept until someone is back.
-- **New chores for "Work it off":** every handicap now has its own chore, like drinking milk for Brittle Bones or placing torches for Blind.
-- **Chore difficulty:** choose Easy, Medium (default) or Hard. Hard gives you 10 minutes for each chore, and a few handicaps have no way out at all.
-- **A Sabotage page in the lobby menu:** the settings above Bingo's wall are gone. Press the red **Sabotage** button next to "Features" instead. It opens a page with everything about sabotages, and another one to turn each handicap on or off.
+
 - **Works without Lockout:** in regular bingo, only the first team to get a square counts it towards a sabotage.
-- **Twists for Bingo's other modes.** You can turn each one off:
-  - **Line bonus:** without Lockout, the first team to finish a line gets a bonus sabotage.
-  - **Secret handicaps:** in Hidden Items, you aren't told which handicap hit you, so you have to work it out.
-  - **Single-use handicaps:** in Consume Items, each handicap can only come up once per match.
-- Musical Chairs: dying no longer undoes a swap. Until the next swap, you come back where the last one put you.
-- Fixed: Distant Horizons kept showing the terrain of earlier rounds. Every new world now starts fresh.
-- Fixed: when hosting, Distant Horizons kept working on the old world after Next Round, so far terrain was missing in the new one.
-- Fixed: this mod's own handicaps, such as Musical Chairs, were missing from Handicap's list on screen and in the inventory.
-- Fixed: with Kleptomania, you could still get rid of items with the TrashSlot mod. Its slot is now hidden and its keys do nothing until Kleptomania is gone.
-- Fixed: some buttons in the settings menu had no description when you hover over them.
+
+- **Line bonus:** without Lockout, the first team to finish a line gets a bonus sabotage.
+
+- **Secret handicaps:** in Hidden Items, you aren't told which handicap hit you, so you have to work it out.
+
+- **Single-use handicaps:** in Consume Items, each handicap can only come up once per match.
+
+- **Chore difficulty:** choose Easy, Medium (default) or Hard for "Work it off". Hard gives you 10 minutes for each chore, and a few handicaps have no way out at all.
+
+- **Turn sabotages off:** the "Sabotages" setting can turn them off completely, even mid-match.
+
+### Changed
+
+- **A Sabotage page in the lobby menu:** the settings above Bingo's wall are gone. Press the red **Sabotage** button next to "Features" instead. It opens a page with everything about sabotages, and another one to turn each handicap on or off.
+
+- **New chores for "Work it off":** every handicap now has its own chore, like drinking milk for Brittle Bones or placing torches for Blind.
+
+- **Sabotages wait for the other team:** if everyone else has left, yours is kept until someone is back.
+
+- **Musical Chairs:** dying no longer undoes a swap. Until the next swap, you come back where the last one put you.
+
+### Fixed
+
+- **Distant Horizons:** it kept showing the terrain of earlier rounds. Every new world now starts fresh.
+
+- **Distant Horizons when hosting:** it kept working on the old world after Next Round, so far terrain was missing in the new one.
+
+- **Handicap's lists:** this mod's own handicaps, such as Musical Chairs, were missing on screen and in the inventory.
+
+- **Kleptomania:** you could still get rid of items with the TrashSlot mod. Its slot is now hidden and its keys do nothing until Kleptomania is gone.
+
+- **Settings menu:** some buttons had no description when you hover over them.
 
 ## 0.5.1
 
