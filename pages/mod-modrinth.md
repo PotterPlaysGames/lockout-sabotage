@@ -24,7 +24,7 @@ You have 15 seconds to choose, or a handicap is picked at random. Each team gets
 
 - **Mystery box (???):** it could give the other team two handicaps at once, or it could blow up in your own face.
 - **Cure:** if your team has a handicap, press **V** to use your pick on removing one instead.
-- **Work it off:** swap the cure for this in the settings, and every sabotage comes with a chore, like killing mobs, mining blocks or catching fish. Pick Easy, Medium or Hard. Finish it and you lose the handicap.
+- **Work it off:** swap the cure for this in the settings, and every handicap comes with its own chore, like drinking milk for Brittle Bones or placing torches for Blind. Finish it and you lose the handicap. Pick Easy, Medium or Hard. Hard has a time limit, and a few handicaps have no way out.
 - **Hidden square:** one square on the card might secretly give a bonus sabotage. Nobody knows which until someone completes it.
 
 Each one can be turned off, and you can set how often a hidden square appears.

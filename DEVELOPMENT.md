@@ -72,8 +72,8 @@ There is no "goal completed" event, so `BingoLink` checks the cards at the end o
 ## How the code fits together
 
 - `BingoLink` reports match start, claimed goals and match end to `SabotageMatch`, which holds the rules.
-- `PickQueue` holds offers, queues and timeouts. `GoalTracker` spots new claims. `PickPace` decides which goals earn a pick. `ClashRules` keeps bad combinations apart, `Target` decides which team is hit, and `SpecialPicks` names the choices that are not handicaps. `WorkLog` and `WorkTask` hold the tasks of "Work it off". All of these are plain Java with unit tests.
-- `WorkItOff` counts task progress, mostly from Minecraft's statistics, and sends the list to the player.
+- `PickQueue` holds offers, queues and timeouts. `GoalTracker` spots new claims. `PickPace` decides which goals earn a pick. `ClashRules` keeps bad combinations apart, `Target` decides which team is hit, and `SpecialPicks` names the choices that are not handicaps. `Chore` has the chore of each handicap for "Work it off", and `WorkLog` how far everyone is. All of these are plain Java with unit tests.
+- `WorkItOff` counts progress and time, and sends the list to the player. `ChoreCounter` knows which of Minecraft's statistics count towards each chore. To change a chore, edit `Chore`, `ChoreCounter`, its text in `en_us.json` and `CHORES.md`.
 - `SabotagePool` combines Handicap's handicaps (`HandicapLink`) with our own (`ExtraHandicaps`).
 - `network/` has the packets. `client/PickPanel` draws the panel and reads the keys (Z, X, C and V by default).
 - `client/SettingsScreen` is the settings menu, opened by a button that `HandicapScreenLink` adds to Handicap's settings screen. It asks the server for the settings, sends each change, and shows what the server answers.
@@ -147,7 +147,7 @@ All of these are in the settings menu.
 - **More than two teams:** a sabotage hits a random rival team by default, or the leading one, or all. It is decided when the pick is earned, and the panel names the team. With "You choose" (off by default) the player picks a team first, then the handicap, each with its own timer. A timeout on the team makes the whole pick random.
 - **Mystery box:** takes the place of the last choice, if there are at least two. 2 in 4 gives two handicaps (one with stacking off), 1 in 4 gives one, 1 in 4 hits the opener.
 - **Cure:** an extra fourth choice, only when the team has a handicap. Removes one from everyone online on the team, wherever it came from.
-- **Work it off:** instead of the cure, never with it (both are the "Way out" setting, default Cure). Each victim gets their own task for each sabotage (Easy, Medium or Hard), avoiding ones their handicaps make too hard. Finishing it removes that handicap from that player only. Sneaking suits everyone, so there is always a task.
+- **Work it off:** instead of the cure, never with it (both are the "Way out" setting, default Cure). Every handicap has its own chore, scaled by Easy, Medium or Hard. Finishing it removes that handicap from that player only. If another handicap makes it impossible, sneaking replaces it. On Hard there are 10 minutes for each chore, counted only while the player is online, and some milder handicaps have no way out. The list only shows chores that can still be done.
 - **Bingo's other modes:** in Inventory mode, taking a square another team lost gives a sabotage against that team at once (`stealing`). It uses the limit but not the progress to the next pick. In Replace Goals, a new square can be hidden after one is found (`hiddenSquareReturns`). With both on, goals are replaced before anyone can lose them.
 - `ClientLanguageMixin` adds a line to Bingo's own descriptions: any `lockoutsabotage.added_to.<key>` text goes after the text of `<key>`.
 - **Hidden square:** decided when the card is first seen. A bonus pick outside the limit. Which goal it is only goes in the debug log.

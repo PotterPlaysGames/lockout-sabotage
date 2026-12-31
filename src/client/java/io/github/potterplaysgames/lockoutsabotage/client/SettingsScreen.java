@@ -123,9 +123,9 @@ final class SettingsScreen extends Screen {
                         (Integer value) -> text(setting.id + "." + value), value(setting))
                 .withValues(IntStream.rangeClosed(setting.min, setting.max).boxed().toList())
                 .create(0, 0, WIDGET_WIDTH, 20, text(setting.id), (clicked, value) -> send(setting.id, value));
-        button.setTooltip(tip(setting.id));
         refreshers.add(() -> {
             button.setValue(value(setting));
+            button.setTooltip(tip(setting.id)); // setting the value removes it
             button.active = settings.canEdit();
             button.setVisible(setting.isUseful(situation()));
         });

@@ -55,7 +55,7 @@ final class SabotageMatch implements BingoLink.Listener, PickQueue.Handler, Lobb
         this.config = config;
         this.pool = new SabotagePool(config);
         this.picks = new PickQueue(config.secondsToChoose * TICKS_PER_SECOND, random, this);
-        this.work = new WorkItOff(pool, random);
+        this.work = new WorkItOff(pool);
         this.pace = new PickPace(config.goalsPerSabotage, config.maxSabotagesPerTeam);
         for (String id : config.excludedHandicaps) {
             if (!pool.exists(id)) {
@@ -239,10 +239,6 @@ final class SabotageMatch implements BingoLink.Listener, PickQueue.Handler, Lobb
         if (!picks.choose(player.getUUID(), choice.offerId(), choice.option())) {
             LockoutSabotage.LOGGER.debug("Ignored a late or invalid pick from {}", player.getUUID());
         }
-    }
-
-    void blockMined(ServerPlayer player) {
-        work.blockMined(player);
     }
 
     void usedBlock(ServerPlayer player, BlockPos pos) {

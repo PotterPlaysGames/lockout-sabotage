@@ -2,71 +2,96 @@ package io.github.potterplaysgames.lockoutsabotage;
 
 import org.junit.jupiter.api.Test;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
-import java.util.Random;
-import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 import static io.github.potterplaysgames.lockoutsabotage.WorkDifficulty.EASY;
 import static io.github.potterplaysgames.lockoutsabotage.WorkDifficulty.HARD;
 import static io.github.potterplaysgames.lockoutsabotage.WorkDifficulty.MEDIUM;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class WorkLogTest {
     private final UUID alice = UUID.randomUUID();
     private final UUID bob = UUID.randomUUID();
-    private final WorkLog log = new WorkLog(new Random(1));
+    private final WorkLog log = new WorkLog();
 
-    private static int allOf(WorkTask task) {
-        return task.goal(EASY) * task.steps;
+    private WorkLog.Progress first() {
+        return log.of(alice).getFirst();
     }
 
     @Test
     void finishesOnlyThatPlayersHandicap() {
-        log.add(alice, "mute", List.of("mute"), EASY);
-        log.add(bob, "mute", List.of("mute"), EASY);
-        WorkTask task = log.of(alice).getFirst().task();
+        log.add(alice, "blind", List.of("blind"), EASY);
+        log.add(bob, "blind", List.of("blind"), EASY);
+        assertEquals(Chore.BLIND, first().chore());
 
-        assertEquals(List.of(), log.progress(alice, task, allOf(task) - 1));
-        assertEquals(List.of("mute"), log.progress(alice, task, 1));
+        assertEquals(List.of(), log.progress(alice, Chore.MUTE, 1000));
+        assertEquals(List.of(), log.progress(alice, Chore.BLIND, Chore.BLIND.goal(EASY) - 1));
+        assertEquals(List.of("blind"), log.progress(alice, Chore.BLIND, 1));
         assertEquals(List.of(), log.of(alice));
-        assertEquals(List.of(), log.progress(alice, task, allOf(task)));
+        assertEquals(List.of(), log.progress(alice, Chore.BLIND, 1000));
         assertEquals(0, log.of(bob).getFirst().done());
     }
 
     @Test
     void showsProgressInTheUnitPlayersSee() {
-        // The only task that suits all of these is sneaking
-        List<String> held = List.of("paraplegia", "arthritis");
-        log.add(alice, "arthritis", held, EASY);
-        assertEquals(WorkTask.SNEAK, log.of(alice).getFirst().task());
-        log.progress(alice, WorkTask.SNEAK, 59);
-        assertEquals(2, log.of(alice).getFirst().done());
+        log.add(alice, "tourettes", List.of("tourettes"), EASY);
+        log.progress(alice, Chore.TOURETTES, 59);
+        assertEquals(2, first().done());
     }
 
     @Test
-    void givesDifferentTasksWhileThereAreAny() {
-        List<String> held = List.of("a", "b", "c", "d", "e");
-        held.forEach(handicap -> log.add(alice, handicap, held, EASY));
-        Set<WorkTask> tasks = log.of(alice).stream().map(WorkLog.Progress::task).collect(Collectors.toSet());
-        assertEquals(Set.of(WorkTask.KILL, WorkTask.MINE, WorkTask.TRAVEL, WorkTask.JUMP, WorkTask.SNEAK), tasks);
+    void replacesAChoreThatAnotherHandicapMakesImpossible() {
+        log.add(alice, "drunk", List.of("drunk"), MEDIUM);
+        log.progress(alice, Chore.DRUNK, 3);
+        log.add(alice, "celiac", List.of("drunk", "celiac"), MEDIUM);
+        assertEquals(new WorkLog.Progress("drunk", Chore.ANYTHING_ELSE, WorkLog.State.DOING, 0, 90, -1), first());
+        assertEquals(Chore.CELIAC, log.of(alice).getLast().chore());
+        // The other way around
+        log.add(bob, "celiac", List.of("celiac"), MEDIUM);
+        log.add(bob, "drunk", List.of("celiac", "drunk"), MEDIUM);
+        assertEquals(Chore.ANYTHING_ELSE, log.of(bob).getLast().chore());
+        // Another one after that does not undo the new chore
+        log.progress(alice, Chore.ANYTHING_ELSE, 40);
+        log.add(alice, "mute", List.of("drunk", "celiac", "mute"), MEDIUM);
+        assertEquals(2, first().done());
     }
 
     @Test
-    void replacesATaskThatANewHandicapMakesImpossible() {
-        for (int seed = 0; seed < 50; seed++) {
-            WorkLog log = new WorkLog(new Random(seed));
-            log.add(alice, "mute", List.of("mute"), EASY);
-            log.add(alice, "paraplegia", List.of("mute", "paraplegia"), EASY);
-            assertEquals(2, log.of(alice).size());
-            for (WorkLog.Progress job : log.of(alice)) {
-                assertNotEquals(WorkTask.JUMP, job.task());
-                assertNotEquals(WorkTask.TRAVEL, job.task());
-            }
-        }
+    void hasAChoreForUnknownHandicaps() {
+        log.add(alice, "from_a_newer_version", List.of("from_a_newer_version"), HARD);
+        assertEquals(Chore.ANYTHING_ELSE, first().chore());
+        assertEquals(WorkLog.State.DOING, first().state());
+    }
+
+    @Test
+    void hardRunsOutOfTime() {
+        log.add(alice, "blind", List.of("blind"), HARD);
+        assertEquals(List.of(), log.passTime(alice, WorkLog.HARD_TICKS - 1));
+        assertEquals(1, first().ticksLeft());
+        assertEquals(List.of("blind"), log.passTime(alice, 10));
+        assertEquals(WorkLog.State.TOO_LATE, first().state());
+        assertEquals(List.of(), log.passTime(alice, 10));
+        assertEquals(List.of(), log.progress(alice, Chore.BLIND, 1000));
+
+        log.add(bob, "blind", List.of("blind"), MEDIUM);
+        assertEquals(List.of(), log.passTime(bob, 100 * WorkLog.HARD_TICKS));
+        assertEquals(WorkLog.State.DOING, log.of(bob).getFirst().state());
+    }
+
+    @Test
+    void onlyHardHasHandicapsWithNoWayOut() {
+        log.add(alice, "mute", List.of("mute"), HARD);
+        assertEquals(WorkLog.State.INCURABLE, first().state());
+        assertEquals(List.of(), log.progress(alice, Chore.MUTE, 1000));
+        assertEquals(List.of(), log.passTime(alice, WorkLog.HARD_TICKS));
+        log.add(bob, "mute", List.of("mute"), MEDIUM);
+        assertEquals(WorkLog.State.DOING, log.of(bob).getFirst().state());
     }
 
     @Test
@@ -84,25 +109,30 @@ class WorkLogTest {
 
     @Test
     void harderMeansMoreToDo() {
-        for (WorkTask task : WorkTask.values()) {
-            assertTrue(task.goal(EASY) < task.goal(MEDIUM), task.id);
-            assertTrue(task.goal(MEDIUM) < task.goal(HARD), task.id);
+        for (Chore chore : Chore.values()) {
+            assertTrue(chore.goal(EASY) > 0, chore.id);
+            assertTrue(chore.goal(EASY) < chore.goal(MEDIUM), chore.id);
+            assertTrue(chore.goal(HARD) == 0 || chore.goal(MEDIUM) < chore.goal(HARD), chore.id);
         }
-        List<String> held = List.of("a", "b", "c", "d", "e", "f", "g");
-        held.forEach(handicap -> log.add(alice, handicap, held, HARD));
-        assertEquals(Set.of(WorkTask.values()),
-                log.of(alice).stream().map(WorkLog.Progress::task).collect(Collectors.toSet()));
     }
 
     @Test
-    void changingTheDifficultyKeepsTasksThatWereGiven() {
-        // Both leave only sneaking and breeding
-        List<String> held = List.of("paraplegia", "arthritis", "adhd");
-        log.add(alice, "paraplegia", held, EASY);
-        log.add(alice, "adhd", held, HARD);
-        WorkLog.Progress first = log.of(alice).getFirst();
-        assertEquals(WorkTask.SNEAK, first.task());
-        assertEquals(WorkTask.SNEAK.goal(EASY), first.goal());
-        assertEquals(WorkTask.BREED.goal(HARD), log.of(alice).getLast().goal());
+    void everyChoreFitsItsOwnHandicapAndHasText() throws IOException {
+        try (InputStream file = Chore.class.getResourceAsStream("/assets/lockoutsabotage/lang/en_us.json")) {
+            assertNotNull(file);
+            String text = new String(file.readAllBytes(), StandardCharsets.UTF_8);
+            for (Chore chore : Chore.values()) {
+                assertEquals(chore, Chore.of(chore.id, List.of(chore.id)), chore.id);
+                assertTrue(text.contains("\"lockoutsabotage.work." + chore.id + "\""), chore.id);
+            }
+        }
+    }
+
+    @Test
+    void changingTheDifficultyKeepsChoresThatWereGiven() {
+        log.add(alice, "blind", List.of("blind"), EASY);
+        log.add(alice, "deaf", List.of("blind", "deaf"), HARD);
+        assertEquals(Chore.BLIND.goal(EASY), first().goal());
+        assertEquals(Chore.DEAF.goal(HARD), log.of(alice).getLast().goal());
     }
 }

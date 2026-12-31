@@ -14,7 +14,6 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
@@ -68,11 +67,6 @@ public class LockoutSabotage implements ModInitializer {
             server.execute(() -> match.playerLeft(player));
         });
         ServerTickEvents.END_SERVER_TICK.register(match::tick);
-        PlayerBlockBreakEvents.AFTER.register((level, breaker, pos, state, blockEntity) -> {
-            if (breaker instanceof ServerPlayer player) {
-                match.blockMined(player);
-            }
-        });
         UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
             if (player instanceof ServerPlayer serverPlayer) {
                 match.usedBlock(serverPlayer, hit.getBlockPos());

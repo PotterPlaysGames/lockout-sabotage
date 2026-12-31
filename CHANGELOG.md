@@ -2,12 +2,14 @@
 
 ## 0.5.2
 
-- **Harder chores for "Work it off":** choose Easy, Medium or Hard. The old chores are now Easy, and Medium is the default. Medium and Hard also add breeding animals and fishing.
+- **New chores for "Work it off":** every handicap now has its own chore, like drinking milk for Brittle Bones or placing torches for Blind.
+- **Chore difficulty:** choose Easy, Medium (default) or Hard. Hard gives you 10 minutes for each chore, and a few handicaps have no way out at all.
 - Musical Chairs: dying no longer undoes a swap. Until the next swap, you come back where the last one put you.
 - Fixed: Distant Horizons kept showing the terrain of earlier rounds. Every new world now starts fresh.
 - Fixed: when hosting, Distant Horizons kept working on the old world after Next Round, so far terrain was missing in the new one.
 - Fixed: this mod's own handicaps, such as Musical Chairs, were missing from Handicap's list on screen and in the inventory.
 - Fixed: with Kleptomania, you could still get rid of items with the TrashSlot mod. Its slot is now hidden and its keys do nothing until Kleptomania is gone.
+- Fixed: some buttons in the settings menu had no description when you hover over them.
 
 ## 0.5.1
 

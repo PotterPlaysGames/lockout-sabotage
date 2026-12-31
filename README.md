@@ -28,7 +28,7 @@ In a Lockout match, every second goal your team completes lets you pick a handic
 - **Twelve handicaps of its own**, on top of the ones in Handicap: Vampire, Squeaky Shoes, Musical Chairs, Bad Warranty and more
 - **Mystery box:** could hit them twice, could hit you
 - **Hidden square:** one secret goal may give a bonus sabotage
-- **Cure or Work it off:** ways to get rid of a handicap early
+- **Cure or Work it off:** ways to get rid of a handicap early. Every handicap has [its own chore](CHORES.md)
 - **Inventory and Replace Goals:** steal squares and sabotage right away in Bingo's other modes
 - **A settings menu**, and the main settings on the wall of Bingo's lobby
 - **No impossible combos:** nobody gets two handicaps that would leave them stuck
@@ -90,7 +90,7 @@ They are stored in `config/lockoutsabotage.json` on the server. Restart it if yo
 - `hiddenSquareChance`: how likely a match has a hidden square, in percent, default 50. Use 0 for never.
 - `mysteryBox`: default true
 - `escape`: how players can lose a handicap early: `NONE`, `CURE` (default) or `WORK_IT_OFF`
-- `workDifficulty`: how hard the chores of `WORK_IT_OFF` are: `EASY`, `MEDIUM` (default) or `HARD`
+- `workDifficulty`: how hard the chores of `WORK_IT_OFF` are: `EASY`, `MEDIUM` (default) or `HARD`. [All chores](CHORES.md)
 - `vampireKills`: whether sunlight can kill someone with Vampire, default false. If not, it stops at 2 hearts.
 - `avoidClashes`: whether `clashingHandicaps` is used, default true. The menu calls it "Block bad combos".
 - `clashingHandicaps`: groups of handicaps that are too much together. Nobody is given two from the same group at once.
