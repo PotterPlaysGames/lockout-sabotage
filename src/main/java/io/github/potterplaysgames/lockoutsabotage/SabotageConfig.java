@@ -20,6 +20,8 @@ public final class SabotageConfig {
     private static final int MAX_SECONDS = 60 * 60;
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
+    /** Which matches have sabotages. */
+    public WhenToPlay sabotages = WhenToPlay.ALWAYS;
     /** Counts the whole team's goals. */
     public int goalsPerSabotage = 2;
     /** The most sabotages each team can send in a match. 0 means no limit. */
@@ -38,11 +40,17 @@ public final class SabotageConfig {
     public WorkDifficulty workDifficulty = WorkDifficulty.MEDIUM;
     /** How likely it is that a match has a hidden square that gives a bonus sabotage, in percent. 0 means never. */
     public int hiddenSquareChance = 50;
-    /** Inventory mode only: whether taking a goal from another team gives a sabotage against them straight away. */
+    /**
+     * Inventory mode only: whether taking a goal from another team gives a sabotage against them straight away.
+     * When alone, whether losing a goal gives you a handicap.
+     */
     public boolean stealing = true;
     /** Replace Goals only: whether another square can be hidden once the last one was found. */
     public boolean hiddenSquareReturns = true;
-    /** Without Lockout only: whether the first team to finish a line gets a bonus sabotage. */
+    /**
+     * Without Lockout only: whether the first team to finish a line gets a bonus sabotage.
+     * When alone, whether a line cures one handicap, in any mode.
+     */
     public boolean lineBonus = true;
     /** Hidden Items mode only: whether a team is not told which handicap it got. */
     public boolean secretHandicaps = true;
@@ -202,6 +210,10 @@ public final class SabotageConfig {
         if (choices < 1 || choices > MAX_CHOICES) {
             LockoutSabotage.LOGGER.warn("choices must be 1 to {}, using {}", MAX_CHOICES, MAX_CHOICES);
             choices = MAX_CHOICES;
+        }
+        if (sabotages == null) {
+            LockoutSabotage.LOGGER.warn("sabotages must be ALWAYS, WITH_OPPONENTS or NEVER, using ALWAYS");
+            sabotages = WhenToPlay.ALWAYS;
         }
         if (target == null) {
             LockoutSabotage.LOGGER.warn("target must be RANDOM_TEAM, LEADING_TEAM, ALL_TEAMS or PLAYER_CHOICE, using RANDOM_TEAM");

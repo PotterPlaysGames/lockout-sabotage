@@ -28,6 +28,7 @@ In a Lockout match, every second goal your team completes lets you pick a handic
 - **Twelve handicaps of its own**, on top of the ones in Handicap: Vampire, Squeaky Shoes, Musical Chairs, Bad Warranty and more
 - **Mystery box:** could hit them twice, could hit you
 - **Hidden square:** one secret goal may give a bonus sabotage
+- **Pick your poison:** with nobody to sabotage, you pick handicaps for yourself and finish lines to cure them
 - **Cure or Work it off:** ways to get rid of a handicap early. Every handicap has [its own chore](CHORES.md)
 - **Twists for Bingo's other modes:** steal squares in Inventory, or get hit by secret handicaps in Hidden Items
 - **A settings menu**, and a Sabotage page in Bingo's lobby menu
@@ -79,17 +80,18 @@ Open your inventory, click **Settings** on the Handicap panel, then **Lockout Sa
 
 They are stored in `config/lockoutsabotage.json` on the server. Restart it if you edit the file by hand.
 
+- `sabotages`: which matches have them: `ALWAYS` (default), `WITH_OPPONENTS` (not when there is only one player or team) or `NEVER`
 - `goalsPerSabotage`: how many goals a team completes for each sabotage, default 2. Use 1 for every goal.
 - `maxSabotagesPerTeam`: the most sabotages each team can send in a match, default 4. Use 0 for no limit.
 - `secondsToChoose`: default 15
 - `choices`: 1 to 3
 - `excludedHandicaps`: handicaps that are never offered
 - `target`: who gets hit with 3 or more teams: `RANDOM_TEAM` (default), `LEADING_TEAM`, `ALL_TEAMS` or `PLAYER_CHOICE`
-- `stealing`: in Bingo's Inventory mode with Lockout, whether taking a square another team lost gives a sabotage against them right away, default true
+- `stealing`: in Bingo's Inventory mode with Lockout, whether taking a square another team lost gives a sabotage against them right away, default true. When alone, whether losing a square gives you a handicap.
 - `hiddenSquareReturns`: in Bingo's Replace Goals, whether there can be another hidden square after one is found, default true
-- `lineBonus`: without Lockout, whether the first team to finish a line gets a bonus sabotage, default true
+- `lineBonus`: without Lockout, whether the first team to finish a line gets a bonus sabotage, default true. When alone, whether a line cures one handicap, in any mode.
 - `secretHandicaps`: in Bingo's Hidden Items mode, whether teams aren't told which handicap hit them, default true
-- `singleUse`: in Bingo's Consume Items mode, whether each handicap can only be sent once per match, default true
+- `singleUse`: in Bingo's Consume Items mode, whether each handicap can only come up once per match, default true
 - `hiddenSquareChance`: how likely a match has a hidden square, in percent, default 50. Use 0 for never.
 - `mysteryBox`: default true
 - `escape`: how players can lose a handicap early: `NONE`, `CURE` (default) or `WORK_IT_OFF`

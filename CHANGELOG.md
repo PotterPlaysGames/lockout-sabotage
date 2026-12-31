@@ -2,14 +2,17 @@
 
 ## 0.6.0
 
+- **Pick your poison:** play alone or as one team, and you now pick handicaps for yourself. Finishing a line cures one, and the hidden square cures them all. Works with or without Lockout, and with Bingo's other modes. To play normal bingo when alone, set "Sabotages" to "2+ teams".
+- **Turn sabotages off:** the same setting can turn them off completely, even mid-match.
+- **Sabotages wait for the other team:** if everyone else has left, yours is kept until someone is back.
 - **New chores for "Work it off":** every handicap now has its own chore, like drinking milk for Brittle Bones or placing torches for Blind.
 - **Chore difficulty:** choose Easy, Medium (default) or Hard. Hard gives you 10 minutes for each chore, and a few handicaps have no way out at all.
 - **A Sabotage page in the lobby menu:** the settings above Bingo's wall are gone. Press the red **Sabotage** button next to "Features" instead. It opens a page with everything about sabotages, and another one to turn each handicap on or off.
-- **Works without Lockout:** in regular bingo, only the first team to get a square counts it towards a sabotage. Playing alone or as one team works like normal bingo.
+- **Works without Lockout:** in regular bingo, only the first team to get a square counts it towards a sabotage.
 - **Twists for Bingo's other modes.** You can turn each one off:
   - **Line bonus:** without Lockout, the first team to finish a line gets a bonus sabotage.
   - **Secret handicaps:** in Hidden Items, you aren't told which handicap hit you, so you have to work it out.
-  - **Single-use handicaps:** in Consume Items, each handicap can only be sent once per match.
+  - **Single-use handicaps:** in Consume Items, each handicap can only come up once per match.
 - Musical Chairs: dying no longer undoes a swap. Until the next swap, you come back where the last one put you.
 - Fixed: Distant Horizons kept showing the terrain of earlier rounds. Every new world now starts fresh.
 - Fixed: when hosting, Distant Horizons kept working on the old world after Next Round, so far terrain was missing in the new one.

@@ -17,7 +17,9 @@ public record ModesPayload(BingoModes modes) implements CustomPacketPayload {
             ByteBufCodecs.BOOL, payload -> payload.modes().lockout(),
             ByteBufCodecs.BOOL, payload -> payload.modes().hiddenItems(),
             ByteBufCodecs.BOOL, payload -> payload.modes().consumeItems(),
-            (lockout, hiddenItems, consumeItems) -> new ModesPayload(new BingoModes(lockout, hiddenItems, consumeItems)));
+            ByteBufCodecs.BOOL, payload -> payload.modes().alone(),
+            (lockout, hiddenItems, consumeItems, alone) ->
+                    new ModesPayload(new BingoModes(lockout, hiddenItems, consumeItems, alone)));
 
     @Override
     public Type<ModesPayload> type() {

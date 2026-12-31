@@ -39,8 +39,11 @@ final class BingoLink {
         /** Without Lockout every team can get a goal, but only the first one is reported. */
         void goalClaimed(GoalClaim claim);
 
-        /** Only without Lockout, and only for the first team to finish each line. */
+        /** Only for the first team to finish each line. */
         void lineFinished(GoalClaim claim);
+
+        /** Only in Inventory mode. Dying can lose several at once. */
+        void goalsLost(String team, List<String> goals);
 
         void matchEnded(MinecraftServer server);
     }
@@ -87,7 +90,7 @@ final class BingoLink {
             listener.matchEnded(api.getServer());
         });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
-            if (api != null && api.getGame().getStatus() == BingoGameStatus.PLAYING) {
+            if (isPlaying()) {
                 checkCards(false);
             }
         });
@@ -103,6 +106,10 @@ final class BingoLink {
     /** @return the running server, or null before it has started */
     MinecraftServer server() {
         return api == null ? null : api.getServer();
+    }
+
+    boolean isPlaying() {
+        return api != null && api.getGame().getStatus() == BingoGameStatus.PLAYING;
     }
 
     /** False for a player or a team playing alone. */
@@ -221,6 +228,16 @@ final class BingoLink {
             UUID player = findFinisher(team, claim.goal(), cards.get(claim.team()));
             listener.lineFinished(new GoalClaim(player, nameOf(player), claim.goal(), claim.team(), matchEnded));
         }
+        if (!matchEnded && isInventoryMode()) {
+            for (String team : teams.keySet()) {
+                List<String> lost = onCard.keySet().stream()
+                        .filter(goal -> lastAchieved.contains(goal + team) && !achieved.contains(goal + team))
+                        .map(goal -> onCard.get(goal).getObjectiveId()).toList();
+                if (!lost.isEmpty()) {
+                    listener.goalsLost(team, lost);
+                }
+            }
+        }
         lastCards = cards;
         lastAchieved = achieved;
     }
@@ -239,11 +256,8 @@ final class BingoLink {
 
     // --- Lines. The rows come first, then the columns and the two diagonals ---
 
-    /** Adds every line of the card, and the team to the ones it has finished. Lockout has no line bonus. */
+    /** Adds every line of the card, and the team to the ones it has finished. */
     private static void findLines(String team, ICard card, Map<String, List<String>> lineHolders) {
-        if (card.getOptions().isLockoutMode()) {
-            return;
-        }
         for (int line = 0; line < LINES; line++) {
             List<String> teamsWithLine = lineHolders.computeIfAbsent(lineKey(card, line), key -> new ArrayList<>());
             if (entriesOf(card, line).stream().allMatch(entry -> entry != null && entry.hasTeamAchieved(team))) {

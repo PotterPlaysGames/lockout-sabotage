@@ -7,6 +7,7 @@ import com.google.gson.JsonParseException;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -35,6 +36,12 @@ public final class SavedMatch {
     public Map<String, GoalTracker.Square> lines = new HashMap<>();
     /** Handicaps that were sent, for when each one can only be sent once. */
     public Set<String> used = new HashSet<>();
+    /** Whether it started with one player or team, who then get the handicaps themselves. */
+    public boolean alone;
+    /** Squares whose loss has given a handicap. Only when alone in Inventory mode. */
+    public Set<String> lostSquares = new HashSet<>();
+    /** Sabotages that wait for someone to come back. */
+    public List<GoalClaim> waiting = new ArrayList<>();
     /** The Handicap mod saves who has what, but not which of it came from us. */
     public Map<UUID, List<String>> given = new HashMap<>();
 
@@ -44,7 +51,8 @@ public final class SavedMatch {
             if (Files.exists(file)) {
                 SavedMatch loaded = GSON.fromJson(Files.readString(file), SavedMatch.class);
                 if (loaded != null && loaded.progress != null && loaded.earned != null && loaded.given != null
-                        && loaded.squares != null && loaded.lines != null && loaded.used != null) {
+                        && loaded.squares != null && loaded.lines != null && loaded.used != null
+                        && loaded.lostSquares != null && loaded.waiting != null) {
                     return loaded;
                 }
             }

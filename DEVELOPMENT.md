@@ -66,7 +66,8 @@ There is no "goal completed" event, so `BingoLink` checks the cards at the end o
 - `GAME_STARTED` and `GAME_ENDED` events mark the match. The winning goal arrives with `endedMatch` set to true.
 - A goal counts once per match, and only if it was seen unclaimed first.
 - Without Lockout every team can get a goal, but only the first one is reported. If two get it in the same tick, it is up to chance.
-- A second `GoalTracker` does the same for whole lines, only without Lockout (`lineFinished`).
+- A second `GoalTracker` does the same for whole lines (`lineFinished`). With several teams, `SabotageMatch` ignores it in Lockout.
+- In Inventory mode, `goalsLost` reports the squares a team lost in one tick.
 - With Lockout and Inventory mode together, a goal counts once for each team, and a claim says who held it before (`stolenFrom`).
 - Replace Goals swaps a goal in the same tick it is claimed. The entry kept from the last tick still says who got it.
 
@@ -79,9 +80,10 @@ There is no "goal completed" event, so `BingoLink` checks the cards at the end o
 - `network/` has the packets. `client/PickPanel` draws the panel and reads the keys (Z, X, C and V by default).
 - `client/SettingsScreen` is the settings menu, opened by a button that `HandicapScreenLink` adds to Handicap's settings screen. It asks the server for the settings, sends each change, and shows what the server answers.
 - `client/BingoScreenLink` draws "+ SABOTAGE" on Bingo's title screen button and adds a red `[SABOTAGE]` to the name of the world it makes. Essential's invites show that name. Bingo's own `[BINGO]` tag must stay first, because Bingo deletes finished worlds by it.
-- Bingo's modes each have a twist: `STEALING` (Inventory with Lockout), `HIDDEN_SQUARE_RETURNS` (Replace Goals), `LINE_BONUS` (no Lockout), `SECRET_HANDICAPS` (Hidden Items) and `SINGLE_USE` (Consume Items). `Setting.isUseful` knows when each one applies.
+- Bingo's modes each have a twist: `STEALING` (Inventory with Lockout, or alone), `HIDDEN_SQUARE_RETURNS` (Replace Goals), `LINE_BONUS` (no Lockout, or alone), `SECRET_HANDICAPS` (Hidden Items) and `SINGLE_USE` (Consume Items). `Setting.isUseful` knows when each one applies.
 - A secret handicap is shown as "???" everywhere its victims look: chat, Handicap's message and two lists, "Work it off" and the cure. `SabotagePool` knows which ones are secret, and `ExtrasPayload` tells the client.
-- With one team and no Lockout, nothing happens at all, because lots of people play bingo that way.
+- With one player or team, players pick handicaps for themselves (`SabotageMatch.alone`). It is decided when the match starts and saved with it, so it does not change when someone leaves. `NEED_OPPONENTS` and `NEED_COMPANY` list the handicaps that would do nothing then.
+- If all opponents are offline, a sabotage goes in `SabotageMatch.waiting` until one is back.
 - Do not add fields to packets that were in a released version, because players with another version could not read them. That is why `ModesPayload` is separate from `SettingsPayload`.
 - `LobbyMenu` adds the red "Sabotage" button to Bingo's options wall in the lobby, and draws the two pages behind it. Bingo has no API for that. `BingoGameModesMixin` makes its "Features" button half as wide, `LobbyMenu` finds the wall's display entities by their `bingo-` tag and spawns matching ones, and `BingoMenuMixin` takes Bingo's own page away while one of ours is open (`BingoWall` is the link between them). `BingoStateMixin` closes ours when Bingo has something to show, such as its warning. Nothing of it is saved with the world. `client/PanelTip` draws the description of the button a player looks at.
 - To see the lobby, press BINGO! on the title screen, or set `isLobbyMode` to true in Bingo's config on a dedicated server.

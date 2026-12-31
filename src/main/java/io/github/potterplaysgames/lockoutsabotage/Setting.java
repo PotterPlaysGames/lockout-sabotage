@@ -43,15 +43,18 @@ public enum Setting {
     WORK_DIFFICULTY("work_difficulty", Kind.CHOICE, 0, WorkDifficulty.values().length - 1,
             config -> config.workDifficulty.ordinal(),
             (config, value) -> config.workDifficulty = WorkDifficulty.values()[value]),
-    /** For playing without Lockout. */
+    /** For playing without Lockout, or alone. */
     LINE_BONUS("line_bonus", Kind.SWITCH, 0, 1,
             config -> config.lineBonus ? 1 : 0, (config, value) -> config.lineBonus = value == 1),
     /** For Bingo's Hidden Items mode. */
     SECRET_HANDICAPS("secret_handicaps", Kind.SWITCH, 0, 1,
             config -> config.secretHandicaps ? 1 : 0, (config, value) -> config.secretHandicaps = value == 1),
-    /** For Bingo's Consume Items mode. New settings go below it, because older versions go by the order. */
+    /** For Bingo's Consume Items mode. */
     SINGLE_USE("single_use", Kind.SWITCH, 0, 1,
-            config -> config.singleUse ? 1 : 0, (config, value) -> config.singleUse = value == 1);
+            config -> config.singleUse ? 1 : 0, (config, value) -> config.singleUse = value == 1),
+    /** The position in the {@link WhenToPlay} enum. New settings go below it, because older versions go by the order. */
+    SABOTAGES("sabotages", Kind.CHOICE, 0, WhenToPlay.values().length - 1,
+            config -> config.sabotages.ordinal(), (config, value) -> config.sabotages = WhenToPlay.values()[value]);
 
     public enum Kind {
         /** On or off. */
@@ -112,11 +115,11 @@ public enum Setting {
             case MYSTERY_BOX -> now.choices() > 1; // it takes the place of the last choice, so there has to be another
             case AVOID_CLASHES -> now.stacking();
             case VAMPIRE_KILLS -> now.vampires();
-            case STEALING -> now.inventory() && now.modes().lockout();
+            case STEALING -> now.inventory() && (now.modes().lockout() || now.modes().alone());
             case HIDDEN_SQUARE_RETURNS -> now.replaceGoals() && now.hiddenSquare() > 0;
             case WORK_DIFFICULTY -> now.workItOff();
             // Replace Goals takes squares away as soon as they are scored, so a line is never full
-            case LINE_BONUS -> !now.modes().lockout() && !now.replaceGoals();
+            case LINE_BONUS -> (!now.modes().lockout() || now.modes().alone()) && !now.replaceGoals();
             case SECRET_HANDICAPS -> now.modes().hiddenItems();
             case SINGLE_USE -> now.modes().consumeItems();
             default -> true;

@@ -107,11 +107,11 @@ class SabotageConfigTest {
     @Test
     void knowsWhichSettingsDoNothing() {
         Setting.Situation all = new Setting.Situation(3, 50, true, true,
-                new BingoModes(true, true, true), true, true, true);
+                new BingoModes(true, true, true, false), true, true, true);
         Setting.Situation none = new Setting.Situation(1, 0, false, false,
-                new BingoModes(true, false, false), false, false, false);
+                new BingoModes(true, false, false, false), false, false, false);
         Setting.Situation noLockout = new Setting.Situation(3, 50, true, true,
-                new BingoModes(false, false, false), true, false, true);
+                new BingoModes(false, false, false, false), true, false, true);
         for (Setting setting : List.of(Setting.MYSTERY_BOX, Setting.AVOID_CLASHES, Setting.VAMPIRE_KILLS,
                 Setting.STEALING, Setting.HIDDEN_SQUARE_RETURNS, Setting.WORK_DIFFICULTY,
                 Setting.SECRET_HANDICAPS, Setting.SINGLE_USE)) {
@@ -121,11 +121,18 @@ class SabotageConfigTest {
         assertTrue(Setting.CHOICES.isUseful(none));
         // Needs both
         assertFalse(Setting.HIDDEN_SQUARE_RETURNS.isUseful(new Setting.Situation(3, 0, true, true,
-                new BingoModes(true, true, true), true, true, true)));
+                new BingoModes(true, true, true, false), true, true, true)));
         // Lines are for playing without Lockout, and stealing is for playing with it
         assertTrue(Setting.LINE_BONUS.isUseful(noLockout));
         assertFalse(Setting.STEALING.isUseful(noLockout));
         assertFalse(Setting.LINE_BONUS.isUseful(all));
+        // Alone they do something else, whether Lockout is on or not
+        for (boolean lockout : new boolean[]{true, false}) {
+            Setting.Situation alone = new Setting.Situation(3, 50, true, true,
+                    new BingoModes(lockout, false, false, true), true, false, false);
+            assertTrue(Setting.LINE_BONUS.isUseful(alone));
+            assertTrue(Setting.STEALING.isUseful(alone));
+        }
     }
 
     @Test

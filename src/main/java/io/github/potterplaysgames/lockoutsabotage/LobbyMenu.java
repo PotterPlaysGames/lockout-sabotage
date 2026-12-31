@@ -343,17 +343,19 @@ final class LobbyMenu {
             y -= ROW + GAP;
             number(x, y, NUMBERS_WIDTH, setting, shortValue(setting));
         }
-        redButton(x, BOTTOM_Y, NUMBERS_WIDTH, text("handicaps"), new Open(Page.HANDICAPS, 0),
-                new Tip(text("handicaps"), text("handicaps.tip")));
+        cycle(x, NUMBERS_WIDTH, Setting.SABOTAGES, text("sabotages." + host.value(Setting.SABOTAGES)));
 
         x += NUMBERS_WIDTH + GAP;
         options(x, Setting.TARGET);
+        redButton(x, BOTTOM_Y, CHOICES_WIDTH, text("handicaps"), new Open(Page.HANDICAPS, 0),
+                new Tip(text("handicaps"), text("handicaps.tip")));
 
         x += CHOICES_WIDTH + GAP;
         options(x, Setting.ESCAPE);
         if (Setting.WORK_DIFFICULTY.isUseful(host.situation())) {
             title(x, BOTTOM_Y + BOTTOM_ROW + GAP, CHOICES_WIDTH, Setting.WORK_DIFFICULTY.displayName());
-            chores(x);
+            cycle(x, CHOICES_WIDTH, Setting.WORK_DIFFICULTY,
+                    Setting.WORK_DIFFICULTY.displayValue(host.value(Setting.WORK_DIFFICULTY)));
         }
 
         x += CHOICES_WIDTH + GAP;
@@ -423,13 +425,13 @@ final class LobbyMenu {
         }
     }
 
-    private void chores(double x) {
-        Setting setting = Setting.WORK_DIFFICULTY;
+    /** Goes through the options one by one. For the bottom of a column. */
+    private void cycle(double x, double width, Setting setting, Component text) {
         int value = host.value(setting);
-        stepper(x, BOTTOM_Y, CHOICES_WIDTH, BOTTOM_ROW, "«", setting.displayValue(value), "»",
+        stepper(x, BOTTOM_Y, width, BOTTOM_ROW, "«", text, "»",
                 new Change(setting.id, value == setting.min ? setting.max : value - 1),
                 new Change(setting.id, setting.step(value, true)));
-        areas.add(new Area(x, BOTTOM_Y, CHOICES_WIDTH, BOTTOM_ROW, tip(setting)));
+        areas.add(new Area(x, BOTTOM_Y, width, BOTTOM_ROW, tip(setting)));
     }
 
     private void number(double x, double y, double width, Setting setting, Component text) {

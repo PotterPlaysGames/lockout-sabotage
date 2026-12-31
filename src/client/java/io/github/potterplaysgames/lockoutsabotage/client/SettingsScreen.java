@@ -108,6 +108,7 @@ final class SettingsScreen extends Screen {
     }
 
     private void addSettings() {
+        rows.addPair(cycle(Setting.SABOTAGES), null);
         // "No limit" is stored as 0, but belongs after the highest number
         int[] limits = IntStream.concat(IntStream.rangeClosed(1, Setting.MAX_SABOTAGES.max), IntStream.of(0)).toArray();
         rows.addPair(slider(Setting.GOALS_PER_SABOTAGE, steps(Setting.GOALS_PER_SABOTAGE, 1)),

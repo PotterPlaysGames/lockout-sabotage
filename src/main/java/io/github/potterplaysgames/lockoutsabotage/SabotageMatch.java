@@ -40,6 +40,9 @@ final class SabotageMatch implements BingoLink.Listener, PickQueue.Handler, Lobb
     private static final int TICKS_PER_SECOND = 20;
     /** One for each key. */
     private static final int MAX_TEAMS_SHOWN = 4;
+    /** These do nothing without another team, or without anyone else at all. */
+    private static final Set<String> NEED_OPPONENTS = Set.of("stage_fright", "oversharer", "live_commentary");
+    private static final Set<String> NEED_COMPANY = Set.of("musical_chairs", "mute");
 
     private final SabotageConfig config;
     private final SabotagePool pool;
@@ -55,6 +58,15 @@ final class SabotageMatch implements BingoLink.Listener, PickQueue.Handler, Lobb
     private boolean cardSeen;
     /** Handicaps that were sent in this match, for {@link Setting#SINGLE_USE}. */
     private final Set<String> used = new HashSet<>();
+    /**
+     * Whether there is only one player or team. They pick handicaps for themselves then. Decided when the match
+     * starts, so it does not change when someone leaves.
+     */
+    private boolean alone;
+    /** When alone in Inventory mode: squares whose loss has given a handicap. */
+    private final Set<String> lostSquares = new HashSet<>();
+    /** Sabotages that nobody was there for. */
+    private final List<GoalClaim> waiting = new ArrayList<>();
 
     SabotageMatch(SabotageConfig config) {
         this.config = config;
@@ -86,16 +98,25 @@ final class SabotageMatch implements BingoLink.Listener, PickQueue.Handler, Lobb
         hiddenSquare = null;
         cardSeen = false;
         used.clear();
+        lostSquares.clear();
+        waiting.clear();
+        alone = !bingo.hasSeveralTeams();
         save(server);
-        if (isPlayingAlone()) {
+        if (!isActive()) {
             return;
         }
-        if (!bingo.isLockoutMode()) {
+        if (alone) {
+            explain(server, Setting.LINE_BONUS.isUseful(situation()) && config.lineBonus ? "alone.line_bonus" : "alone");
+        } else if (!bingo.isLockoutMode()) {
             explain(server, Setting.LINE_BONUS.isUseful(situation()) && config.lineBonus ? "race.line_bonus" : "race");
         }
         // With both, goals are normally replaced before anyone can lose them
         if (bingo.isReplacingGoals()) {
             explain(server, "replace_goals");
+        } else if (alone && bingo.isInventoryMode()) {
+            if (config.stealing) {
+                explain(server, "alone.inventory");
+            }
         } else if (bingo.isInventoryMode() && bingo.isLockoutMode()) {
             explain(server, config.stealing ? "inventory" : "inventory.no_stealing");
         }
@@ -105,7 +126,7 @@ final class SabotageMatch implements BingoLink.Listener, PickQueue.Handler, Lobb
         if (isSingleUse()) {
             explain(server, "consume_items");
         }
-        if (pool.isSyncOn()) {
+        if (pool.isSyncOn() && !alone) {
             LockoutSabotage.LOGGER.error("Handicap's sync setting is ON, so every sabotage will also hit the sender");
             server.getPlayerList().broadcastSystemMessage(Component.translatable("lockoutsabotage.warning.sync")
                     .withStyle(ChatFormatting.RED, ChatFormatting.BOLD), false);
@@ -113,9 +134,9 @@ final class SabotageMatch implements BingoLink.Listener, PickQueue.Handler, Lobb
         }
     }
 
-    /** Lots of people play normal bingo by themselves or as one team, and then there is nobody to sabotage. */
-    private boolean isPlayingAlone() {
-        return !bingo.isLockoutMode() && !bingo.hasSeveralTeams();
+    /** Whether this match has sabotages at all. */
+    private boolean isActive() {
+        return config.sabotages == WhenToPlay.ALWAYS || config.sabotages == WhenToPlay.WITH_OPPONENTS && !alone;
     }
 
     /** Whether teams are not told which handicap they get. */
@@ -144,7 +165,7 @@ final class SabotageMatch implements BingoLink.Listener, PickQueue.Handler, Lobb
     }
 
     private void hideSquare(List<String> unclaimedGoals) {
-        if (config.hiddenSquareChance == 0 || unclaimedGoals.isEmpty() || isPlayingAlone()) {
+        if (config.hiddenSquareChance == 0 || unclaimedGoals.isEmpty() || !isActive()) {
             return;
         }
         if (random.nextInt(100) < config.hiddenSquareChance) {
@@ -154,29 +175,35 @@ final class SabotageMatch implements BingoLink.Listener, PickQueue.Handler, Lobb
         LockoutSabotage.LOGGER.debug("Hidden square: {}", hiddenSquare);
         save(bingo.server());
         // Says the same whether there is one or not
-        broadcast(Component.translatable("lockoutsabotage.hidden_square.hint").withStyle(ChatFormatting.LIGHT_PURPLE));
+        broadcast(Component.translatable(alone ? "lockoutsabotage.alone.hidden_square.hint"
+                : "lockoutsabotage.hidden_square.hint").withStyle(ChatFormatting.LIGHT_PURPLE));
     }
 
     @Override
     public void goalClaimed(GoalClaim claim) {
         LockoutSabotage.LOGGER.info("Goal claimed: player={} goal={} team={} winning={}",
                 claim.playerName(), claim.goal(), claim.team(), claim.endedMatch());
-        if (claim.endedMatch() || isPlayingAlone()) {
+        if (claim.endedMatch() || !isActive()) {
             return;
         }
         if (claim.goal().equals(hiddenSquare) && config.hiddenSquareChance > 0) {
             hiddenSquare = null;
             LockoutSabotage.LOGGER.info("{} found the hidden square", claim.playerName());
-            broadcast(Component.translatable("lockoutsabotage.hidden_square.found", sender(claim))
-                    .withStyle(ChatFormatting.LIGHT_PURPLE));
+            broadcast(Component.translatable(alone ? "lockoutsabotage.alone.hidden_square.found"
+                    : "lockoutsabotage.hidden_square.found", sender(claim)).withStyle(ChatFormatting.LIGHT_PURPLE));
             playToAll(bingo.server(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE.value());
-            givePick(claim); // a bonus, so it does not count towards the limit
+            if (alone) {
+                List<ServerPlayer> team = bingo.playersOn(claim.team());
+                pool.heldByAny(team).forEach(handicap -> team.forEach(player -> pool.cure(player, handicap)));
+            } else {
+                givePick(claim); // a bonus, so it does not count towards the limit
+            }
             if (config.hiddenSquareReturns && bingo.isReplacingGoals()) {
                 hideSquare(bingo.unclaimedGoals());
             }
         }
         ServerPlayer player = claim.player() == null ? null : online(claim.player());
-        if (claim.stolenFrom() != null && config.stealing) {
+        if (claim.stolenFrom() != null && config.stealing && !alone) {
             if (pace.earnNow(claim.team())) {
                 LockoutSabotage.LOGGER.info("{} stole a square from {}", claim.playerName(), claim.stolenFrom());
                 broadcast(Component.translatable("lockoutsabotage.stolen", sender(claim),
@@ -191,9 +218,9 @@ final class SabotageMatch implements BingoLink.Listener, PickQueue.Handler, Lobb
         int goalsLeft = pace.goalCompleted(claim.team());
         if (goalsLeft != 0) {
             if (player != null) {
-                player.sendOverlayMessage(goalsLeft == PickPace.LIMIT_REACHED
-                        ? Component.translatable("lockoutsabotage.pace.limit")
-                        : Component.translatable("lockoutsabotage.pace.goals_left", goalsLeft));
+                String texts = alone ? "lockoutsabotage.alone.pace." : "lockoutsabotage.pace.";
+                player.sendOverlayMessage(goalsLeft == PickPace.LIMIT_REACHED ? Component.translatable(texts + "limit")
+                        : Component.translatable(texts + "goals_left", goalsLeft));
             }
             save(bingo.server());
             return;
@@ -206,7 +233,12 @@ final class SabotageMatch implements BingoLink.Listener, PickQueue.Handler, Lobb
     public void lineFinished(GoalClaim claim) {
         LockoutSabotage.LOGGER.info("Line finished: player={} line={} team={} winning={}",
                 claim.playerName(), claim.goal(), claim.team(), claim.endedMatch());
-        if (!claim.endedMatch() && !isPlayingAlone() && config.lineBonus) {
+        if (claim.endedMatch() || !isActive() || !config.lineBonus) {
+            return;
+        }
+        if (alone) {
+            cureForLine(claim);
+        } else if (!bingo.isLockoutMode()) {
             broadcast(Component.translatable("lockoutsabotage.line_bonus", bingo.teamName(claim.team()))
                     .withStyle(ChatFormatting.LIGHT_PURPLE));
             givePick(claim); // a bonus, so it does not count towards the limit
@@ -214,12 +246,87 @@ final class SabotageMatch implements BingoLink.Listener, PickQueue.Handler, Lobb
         save(bingo.server());
     }
 
+    /** When alone, a line takes away one handicap instead. */
+    private void cureForLine(GoalClaim claim) {
+        List<ServerPlayer> team = bingo.playersOn(claim.team());
+        List<String> curable = pool.heldByAny(team);
+        Component who = claim.player() == null ? bingo.teamName(claim.team()) : sender(claim);
+        if (curable.isEmpty()) {
+            broadcast(Component.translatable("lockoutsabotage.alone.line.nothing", who));
+            return;
+        }
+        String handicap = curable.get(random.nextInt(curable.size()));
+        team.forEach(player -> pool.cure(player, handicap));
+        LockoutSabotage.LOGGER.info("Cured by a line: team={} handicap={}", claim.team(), handicap);
+        broadcast(Component.translatable("lockoutsabotage.alone.line", who,
+                pool.name(handicap).copy().withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD)));
+        playToAll(bingo.server(), SoundEvents.PLAYER_LEVELUP);
+    }
+
+    /** When alone, there is nobody to steal a square, so losing it is what hurts. Once for each square. */
+    @Override
+    public void goalsLost(String team, List<String> goals) {
+        List<ServerPlayer> players = bingo.playersOn(team);
+        if (!alone || !isActive() || !config.stealing || players.isEmpty()) {
+            return;
+        }
+        // Dying loses everything at once, and that should not give a handicap for each square
+        if (lostSquares.addAll(goals) && pace.earnNow(team)) {
+            shuffledHandicaps(players).stream().findFirst().ifPresent(handicap -> {
+                List<ServerPlayer> victims = giveToAll(players, handicap);
+                LockoutSabotage.LOGGER.info("Lost squares: team={} goals={} handicap={}", team, goals, handicap);
+                broadcastHit(victims, hidden -> Component.translatable("lockoutsabotage.alone.lost_square",
+                        displayNames(victims), hidden ? SabotagePool.unknownName() : handicapName(handicap)));
+                playToAll(bingo.server(), SoundEvents.WITHER_SPAWN);
+            });
+        }
+        save(bingo.server());
+    }
+
+    // --- Sabotages that nobody is there for wait until someone is ---
+
+    private boolean canHitSomeone(GoalClaim claim) {
+        return !(alone ? bingo.playersOn(claim.team()) : bingo.rivalsOf(claim).keySet()).isEmpty();
+    }
+
+    private void hold(GoalClaim claim) {
+        LockoutSabotage.LOGGER.info("Nobody to sabotage, so this waits: from={}", claim.playerName());
+        waiting.add(claim);
+        ServerPlayer player = claim.player() == null ? null : online(claim.player());
+        if (player != null) {
+            player.sendSystemMessage(Component.translatable("lockoutsabotage.waiting").withStyle(ChatFormatting.GOLD));
+        }
+        save(bingo.server());
+    }
+
+    private void releaseWaiting() {
+        List<GoalClaim> ready = waiting.stream().filter(this::canHitSomeone).toList();
+        if (ready.isEmpty()) {
+            return;
+        }
+        waiting.removeAll(ready);
+        for (GoalClaim claim : ready) {
+            if (claim.target() == null) {
+                givePick(claim);
+            } else {
+                startPick(claim);
+            }
+        }
+        save(bingo.server());
+    }
+
     private void givePick(GoalClaim earned) {
-        startPick(earned.withTarget(config.target.choose(bingo.rivalsOf(earned), random)));
+        if (!canHitSomeone(earned)) {
+            hold(earned);
+            return;
+        }
+        startPick(alone ? earned : earned.withTarget(config.target.choose(bingo.rivalsOf(earned), random)));
     }
 
     private void startPick(GoalClaim claim) {
-        if (claim.player() == null || online(claim.player()) == null) {
+        if (!canHitSomeone(claim)) {
+            hold(claim);
+        } else if (claim.player() == null || online(claim.player()) == null) {
             picks.resolveRandomly(claim);
         } else {
             picks.add(claim);
@@ -231,6 +338,8 @@ final class SabotageMatch implements BingoLink.Listener, PickQueue.Handler, Lobb
         picks.clear();
         hiddenSquare = null;
         used.clear();
+        lostSquares.clear();
+        waiting.clear();
         pace.reset();
         serverStopping(server);
     }
@@ -245,6 +354,11 @@ final class SabotageMatch implements BingoLink.Listener, PickQueue.Handler, Lobb
         hiddenSquare = saved.hiddenSquare;
         used.clear();
         used.addAll(saved.used);
+        alone = saved.alone;
+        lostSquares.clear();
+        lostSquares.addAll(saved.lostSquares);
+        waiting.clear();
+        waiting.addAll(saved.waiting);
         pool.removeLeftovers(server, saved);
         save(server);
     }
@@ -266,6 +380,9 @@ final class SabotageMatch implements BingoLink.Listener, PickQueue.Handler, Lobb
         saved.cardSeen = cardSeen;
         saved.hiddenSquare = hiddenSquare;
         saved.used = new HashSet<>(used);
+        saved.alone = alone;
+        saved.lostSquares = new HashSet<>(lostSquares);
+        saved.waiting = new ArrayList<>(waiting);
         saved.save(saveFile(server));
     }
 
@@ -277,6 +394,9 @@ final class SabotageMatch implements BingoLink.Listener, PickQueue.Handler, Lobb
 
     void tick(MinecraftServer server) {
         picks.tick();
+        if (!waiting.isEmpty() && bingo.isPlaying() && server.getTickCount() % TICKS_PER_SECOND == 0) {
+            releaseWaiting();
+        }
         pool.tick(server);
         work.tick(server);
         lobby.tick(server);
@@ -333,12 +453,24 @@ final class SabotageMatch implements BingoLink.Listener, PickQueue.Handler, Lobb
         if (config.escape != Escape.WORK_IT_OFF) {
             work.clear(player.level().getServer());
         }
+        if (!isActive()) {
+            turnOff(player.level().getServer());
+        }
         picks.setTicksToChoose(config.secondsToChoose * TICKS_PER_SECOND);
         pace.change(config.goalsPerSabotage, config.maxSabotagesPerTeam);
         LockoutSabotage.LOGGER.info("{} changed a setting: {} = {}",
                 player.getGameProfile().name(), change.key(), change.value());
         // Someone else may have the screen open too
         player.level().getServer().getPlayerList().getPlayers().forEach(this::sendSettings);
+    }
+
+    /** If this happens in the middle of a match, everyone is freed as well. */
+    private void turnOff(MinecraftServer server) {
+        picks.clear();
+        waiting.clear();
+        work.clear(server);
+        pool.removeAllGiven(server);
+        save(server);
     }
 
     private boolean apply(ChangeSettingPayload change) {
@@ -360,7 +492,8 @@ final class SabotageMatch implements BingoLink.Listener, PickQueue.Handler, Lobb
     // --- For the menu in Bingo's lobby ---
 
     private BingoModes modes() {
-        return new BingoModes(bingo.isLockoutMode(), bingo.isHiddenItemsMode(), bingo.isConsumeItemsMode());
+        return new BingoModes(bingo.isLockoutMode(), bingo.isHiddenItemsMode(), bingo.isConsumeItemsMode(),
+                bingo.isPlaying() ? alone : !bingo.hasSeveralTeams());
     }
 
     @Override
@@ -413,7 +546,8 @@ final class SabotageMatch implements BingoLink.Listener, PickQueue.Handler, Lobb
         if (config.mysteryBox && options.size() > 1) {
             options.set(options.size() - 1, SpecialPicks.MYSTERY_BOX);
         }
-        if (config.escape == Escape.CURE) {
+        // When alone, everyone would pick the cure every time. Lines and the hidden square cure them instead.
+        if (config.escape == Escape.CURE && !alone) {
             List<String> curable = pool.heldByAny(bingo.playersOn(claim.team()));
             if (!curable.isEmpty()) {
                 options.add(SpecialPicks.cure(curable.get(random.nextInt(curable.size()))));
@@ -425,6 +559,12 @@ final class SabotageMatch implements BingoLink.Listener, PickQueue.Handler, Lobb
     private List<String> shuffledHandicaps(List<ServerPlayer> victims) {
         List<String> usable = pool.usableAgainst(victims);
         usable.removeIf(this::isUsedUp);
+        if (alone) {
+            usable.removeAll(NEED_OPPONENTS);
+            if (victims.size() == 1) {
+                usable.removeAll(NEED_COMPANY);
+            }
+        }
         Collections.shuffle(usable, random);
         return usable;
     }
@@ -442,7 +582,7 @@ final class SabotageMatch implements BingoLink.Listener, PickQueue.Handler, Lobb
         if (option.equals(SpecialPicks.MYSTERY_BOX)) {
             return new OfferPayload.Option(
                     Component.translatable("lockoutsabotage.mystery_box.name").withStyle(ChatFormatting.LIGHT_PURPLE),
-                    Component.translatable("lockoutsabotage.mystery_box.desc"));
+                    Component.translatable(alone ? "lockoutsabotage.alone.mystery_box.desc" : "lockoutsabotage.mystery_box.desc"));
         }
         String cured = SpecialPicks.curedBy(option);
         if (cured != null) {
@@ -451,6 +591,10 @@ final class SabotageMatch implements BingoLink.Listener, PickQueue.Handler, Lobb
                     Component.translatable("lockoutsabotage.cure.name").withStyle(ChatFormatting.GREEN),
                     Component.translatable("lockoutsabotage.cure.desc",
                             secret ? SabotagePool.unknownName() : pool.name(cured)));
+        }
+        if (alone && isSecret()) {
+            return new OfferPayload.Option(SabotagePool.unknownName(),
+                    Component.translatable("lockoutsabotage.alone.secret.desc"));
         }
         return new OfferPayload.Option(pool.name(option), pool.description(option));
     }
@@ -475,7 +619,9 @@ final class SabotageMatch implements BingoLink.Listener, PickQueue.Handler, Lobb
     @Override
     public void resolve(GoalClaim claim, String picked, boolean chosenByPlayer) {
         String team = SpecialPicks.teamIn(picked);
-        if (team != null) {
+        if (SpecialPicks.curedBy(picked) == null && !canHitSomeone(claim)) {
+            hold(claim); // they left while it was being picked
+        } else if (team != null) {
             GoalClaim aimed = claim.withTarget(team);
             if (chosenByPlayer) {
                 picks.addFollowUp(aimed);
@@ -510,15 +656,25 @@ final class SabotageMatch implements BingoLink.Listener, PickQueue.Handler, Lobb
             return;
         }
         Component name = handicapName(handicap);
-        broadcastHit(opponents, hidden -> Component.translatable(
-                chosenByPlayer ? "lockoutsabotage.sabotage" : "lockoutsabotage.sabotage.random",
-                sender(claim), displayNames(victims), hidden ? SabotagePool.unknownName() : name));
+        String text = (!alone ? "lockoutsabotage.sabotage"
+                : opponents.size() > 1 ? "lockoutsabotage.alone.sabotage.team" : "lockoutsabotage.alone.sabotage")
+                + (chosenByPlayer ? "" : ".random");
+        broadcastHit(opponents, hidden -> Component.translatable(text, sender(claim), displayNames(victims), hidden ? SabotagePool.unknownName() : name));
         playToAll(bingo.server(), SoundEvents.WITHER_SPAWN);
     }
 
-    /** One in four backfires, one in four is a normal sabotage, and the other two give two handicaps at once. */
+    /**
+     * When alone, it is nothing or two handicaps at once.
+     * Otherwise, one in four backfires, one in four is a normal sabotage, and the other two give two handicaps at once.
+     */
     private void openMysteryBox(GoalClaim claim) {
         int roll = random.nextInt(4);
+        if (alone && roll < 2) {
+            LockoutSabotage.LOGGER.info("Mystery box: from={} nothing", claim.playerName());
+            broadcast(Component.translatable("lockoutsabotage.alone.mystery_box.nothing", sender(claim)));
+            playToAll(bingo.server(), SoundEvents.PLAYER_LEVELUP);
+            return;
+        }
         ServerPlayer opener = online(claim.player());
         if (roll == 0 && opener != null) {
             String handicap = shuffledHandicaps(List.of(opener)).stream().findFirst().orElse(null);
@@ -602,7 +758,8 @@ final class SabotageMatch implements BingoLink.Listener, PickQueue.Handler, Lobb
         LockoutSabotage.LOGGER.info("No handicaps left to offer {}", claim.playerName());
         ServerPlayer player = claim.player() == null ? null : online(claim.player());
         if (player != null) {
-            player.sendSystemMessage(Component.translatable("lockoutsabotage.nothing_left"));
+            player.sendSystemMessage(Component.translatable(alone ? "lockoutsabotage.alone.nothing_left"
+                    : "lockoutsabotage.nothing_left"));
         }
     }
 
@@ -615,7 +772,7 @@ final class SabotageMatch implements BingoLink.Listener, PickQueue.Handler, Lobb
     }
 
     private boolean mustChooseTeam(GoalClaim claim) {
-        return Target.UNDECIDED.equals(claim.target()) && bingo.rivalsOf(claim).size() > 1;
+        return !alone && Target.UNDECIDED.equals(claim.target()) && bingo.rivalsOf(claim).size() > 1;
     }
 
     /** @return the one team this hits, or null for every other team */
@@ -628,7 +785,11 @@ final class SabotageMatch implements BingoLink.Listener, PickQueue.Handler, Lobb
         return rivals.stream().findFirst().orElse(null);
     }
 
+    /** Everyone this hits. When alone, that is the player's own team. */
     private List<ServerPlayer> opponentsOf(GoalClaim claim) {
+        if (alone) {
+            return bingo.playersOn(claim.team());
+        }
         String target = targetOf(claim);
         Collection<String> teams = target == null ? bingo.rivalsOf(claim).keySet() : List.of(target);
         return teams.stream()
@@ -640,6 +801,9 @@ final class SabotageMatch implements BingoLink.Listener, PickQueue.Handler, Lobb
 
     /** Says who will be hit, if there is more than one other team. */
     private Component panelTitle(GoalClaim claim) {
+        if (alone) {
+            return Component.translatable("lockoutsabotage.alone.panel.title");
+        }
         if (bingo.rivalsOf(claim).size() <= 1) {
             return Component.translatable("lockoutsabotage.panel.title");
         }
