@@ -6,7 +6,7 @@
 > It isn't on Modrinth yet, so download `handicap-fabric-1.10.0+mc26.4.jar` from [its GitHub release](https://github.com/FERSPl/Handicap/releases/tag/1.10).
 > Put it in the `mods` folder on the server and every player's computer. The game won't start without it.
 
-> **⚠️ Version 0.5.0 is a big update that changes a lot, so you may run into bugs.**
+> **⚠️ Version 0.6.0 is a big update that changes a lot, so you may run into bugs.**
 
 > **🤖 Made with AI:** I came up with the idea and the game rules, and most of the code was written with AI.
 

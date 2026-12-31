@@ -6,7 +6,7 @@
 > It isn't on CurseForge, so [download it from Modrinth](https://modrinth.com/mod/yet-another-minecraft-bingo/version/3.0.1+mc26.4).
 > Put it in the `mods` folder on the server and every player's computer. The game won't start without it.
 
-> **⚠️ Version 0.5.0 is a big update that changes a lot, so you may run into bugs.** If you find one, please leave a comment saying what happened.
+> **⚠️ Version 0.6.0 is a big update that changes a lot, so you may run into bugs.** If you find one, please leave a comment saying what happened.
 
 Lockout Sabotage connects two mods, **Yet Another Bingo** and **Handicap**. In a Lockout match, every second goal your team completes lets you pick a handicap and inflict it on the other team. Works with more than two teams too.
 
