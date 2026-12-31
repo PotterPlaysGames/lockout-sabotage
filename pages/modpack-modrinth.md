@@ -24,7 +24,7 @@ Maybe they burn in the sun like vampires. Maybe they lose all color. Maybe every
 - **No cheating with the map.** There's a minimap, but it never shows other players.
 - **Voice chat is included.** Press **.** for its menu and **,** to mute yourself.
 - **Shaders are on by default.** If the game runs slowly, turn them off first in Video Settings.
-- **Everything can be changed.** The main sabotage settings are on the wall in the bingo lobby, and Handicap's settings screen has a button for the rest.
+- **Everything can be changed.** The options wall in the bingo lobby has a Sabotage button, and Handicap's settings screen has one with every setting.
 
 ## How to play with friends
 

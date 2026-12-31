@@ -78,7 +78,7 @@ There is no "goal completed" event, so `BingoLink` checks the cards at the end o
 - `network/` has the packets. `client/PickPanel` draws the panel and reads the keys (Z, X, C and V by default).
 - `client/SettingsScreen` is the settings menu, opened by a button that `HandicapScreenLink` adds to Handicap's settings screen. It asks the server for the settings, sends each change, and shows what the server answers.
 - `client/BingoScreenLink` draws "+ SABOTAGE" on Bingo's title screen button and adds a red `[SABOTAGE]` to the name of the world it makes. Essential's invites show that name. Bingo's own `[BINGO]` tag must stay first, because Bingo deletes finished worlds by it.
-- `LobbyPanel` puts the main settings above Bingo's options wall in the lobby. Bingo has no API for that, so it finds the wall's display entities by their `bingo-` tag and spawns matching ones in front. It shows only the title while Lockout is off, and is never saved with the world. Keep it to the main settings: the menu has the rest. `client/PanelTip` draws the description of the one a player looks at.
+- `LobbyMenu` adds the red "Sabotage" button to Bingo's options wall in the lobby, and draws the two pages behind it. Bingo has no API for that. `BingoGameModesMixin` makes its "Features" button half as wide, `LobbyMenu` finds the wall's display entities by their `bingo-` tag and spawns matching ones, and `BingoMenuMixin` takes Bingo's own page away while one of ours is open (`BingoWall` is the link between them). `BingoStateMixin` closes ours when Bingo has something to show, such as its warning. Nothing of it is saved with the world. `client/PanelTip` draws the description of the button a player looks at.
 - To see the lobby, press BINGO! on the title screen, or set `isLobbyMode` to true in Bingo's config on a dedicated server.
 - `Setting` lists what the menu can change and the allowed range. A new setting needs an entry there, a field in `SabotageConfig`, a widget in `SettingsScreen` and its texts.
 - Settings that overlap cannot be on together. Ones that exclude each other share one setting (`Escape`). Ones that another setting makes pointless are greyed out through `Setting.isUseful`, and the server refuses to change them.
@@ -167,7 +167,7 @@ Do not build these until asked, but do not block them either:
 ## Code rules
 
 - The server decides everything. The client only sends which option was picked, and the server checks that the player has a pending pick and the option is valid.
-- Keep all Yet Another Bingo code in one class (`BingoLink`, plus `LobbyPanel`, which only looks for Bingo's entities) and all Handicap code in another (`HandicapLink`, plus `HandicapScreenLink` and `BingoScreenLink` for their client-only screens). An update to either mod should break one file.
+- Keep all Yet Another Bingo code in one class (`BingoLink`, plus `LobbyMenu` and the `Bingo...Mixin` classes for its lobby wall) and all Handicap code in another (`HandicapLink`, plus `HandicapScreenLink` and `BingoScreenLink` for their client-only screens). An update to either mod should break one file.
 - Keep the pick, queue and timeout logic free of Minecraft classes where practical, and unit test it.
 - Change game state only on the server thread.
 - Keep client-only classes out of code that loads on a dedicated server.

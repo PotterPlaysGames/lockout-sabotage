@@ -11,7 +11,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import java.util.List;
 
 /**
- * Server to client: what the setting on the lobby panel that the player is looking at does.
+ * Server to client: what the button of our lobby menu that the player is looking at does.
  *
  * @param lines the name and the description, or nothing to hide it
  */

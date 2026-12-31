@@ -30,15 +30,15 @@ In a Lockout match, every second goal your team completes lets you pick a handic
 - **Hidden square:** one secret goal may give a bonus sabotage
 - **Cure or Work it off:** ways to get rid of a handicap early. Every handicap has [its own chore](CHORES.md)
 - **Inventory and Replace Goals:** steal squares and sabotage right away in Bingo's other modes
-- **A settings menu**, and the main settings on the wall of Bingo's lobby
+- **A settings menu**, and a Sabotage page in Bingo's lobby menu
 - **No impossible combos:** nobody gets two handicaps that would leave them stuck
 
 | | |
 |---|---|
 | ![A player burning in the sun](media/2-vampire.jpg) | ![The game in black and white](media/3-color-blind.jpg) |
 | **Vampire:** sunlight burns | **Color Blind:** what the victim sees |
-| ![The options wall in the lobby](media/5-lobby.jpg) | ![The settings menu](media/6-settings.jpg) |
-| **Lobby:** settings on the wall | **Settings:** change the rules |
+| ![The Sabotage page in the lobby](media/5-lobby.jpg) | ![The settings menu](media/6-settings.jpg) |
+| **Lobby:** the Sabotage page | **Settings:** change the rules |
 
 ## Requirements
 

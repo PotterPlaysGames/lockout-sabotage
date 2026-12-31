@@ -33,7 +33,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /** The rules of a sabotage match. Runs on the server thread only. */
-final class SabotageMatch implements BingoLink.Listener, PickQueue.Handler, LobbyPanel.Host {
+final class SabotageMatch implements BingoLink.Listener, PickQueue.Handler, LobbyMenu.Host {
     private static final int TICKS_PER_SECOND = 20;
     /** One for each key. */
     private static final int MAX_TEAMS_SHOWN = 4;
@@ -45,7 +45,7 @@ final class SabotageMatch implements BingoLink.Listener, PickQueue.Handler, Lobb
     private final PickQueue picks;
     private final PickPace pace;
     private final WorkItOff work;
-    private final LobbyPanel lobby = new LobbyPanel(this);
+    private final LobbyMenu lobby = new LobbyMenu(this);
     /** The goal that gives a bonus sabotage, or null if this match has none. */
     private String hiddenSquare;
     /** Whether the hidden square was decided, so a restart does not hide another one. */
@@ -266,13 +266,9 @@ final class SabotageMatch implements BingoLink.Listener, PickQueue.Handler, Lobb
             return;
         }
         List<Integer> values = Arrays.stream(Setting.values()).map(setting -> setting.get(config)).toList();
-        List<SettingsPayload.Choice> handicaps = pool.all().stream()
-                .map(id -> new SettingsPayload.Choice(id, pool.name(id), pool.description(id),
-                        !config.excludedHandicaps.contains(id), !pool.isEnabled(id)))
-                .toList();
         ServerPlayNetworking.send(player, new SettingsPayload(
                 pool.mayChangeSettings(player), pool.isStackingOn(), bingo.isInventoryMode(),
-                bingo.isReplacingGoals(), values, handicaps));
+                bingo.isReplacingGoals(), values, handicaps()));
     }
 
     /** Takes effect straight away, even in the middle of a match. */
@@ -311,7 +307,7 @@ final class SabotageMatch implements BingoLink.Listener, PickQueue.Handler, Lobb
         return true;
     }
 
-    // --- For the panel in Bingo's lobby ---
+    // --- For the menu in Bingo's lobby ---
 
     @Override
     public boolean isLockoutMode() {
@@ -330,14 +326,23 @@ final class SabotageMatch implements BingoLink.Listener, PickQueue.Handler, Lobb
                 bingo.isInventoryMode(), bingo.isReplacingGoals(), config.escape == Escape.WORK_IT_OFF);
     }
 
+    /** Every handicap there is, and whether it can be picked. */
+    @Override
+    public List<SettingsPayload.Choice> handicaps() {
+        return pool.all().stream()
+                .map(id -> new SettingsPayload.Choice(id, pool.name(id), pool.description(id),
+                        !config.excludedHandicaps.contains(id), !pool.isEnabled(id)))
+                .toList();
+    }
+
     @Override
     public boolean mayChangeSettings(ServerPlayer player) {
         return pool.mayChangeSettings(player);
     }
 
     @Override
-    public void change(ServerPlayer player, Setting setting, int value) {
-        changeSetting(player, new ChangeSettingPayload(setting.id, value));
+    public void change(ServerPlayer player, String key, int value) {
+        changeSetting(player, new ChangeSettingPayload(key, value));
     }
 
     // --- From the pick queue ---

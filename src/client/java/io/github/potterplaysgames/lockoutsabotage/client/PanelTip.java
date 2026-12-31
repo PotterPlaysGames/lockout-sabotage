@@ -10,7 +10,7 @@ import net.minecraft.util.FormattedCharSequence;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Describes the setting on the lobby panel that the player is looking at, below the crosshair like Bingo does. */
+/** Describes the button of our lobby menu that the player is looking at, below the crosshair like Bingo does. */
 final class PanelTip implements HudElement {
     private static final int WRAP = 200;
     private static final int LINE = 10;
@@ -38,7 +38,7 @@ final class PanelTip implements HudElement {
         int width = wrapped.stream().mapToInt(font::width).max().orElse(0) + 2 * PADDING;
         int height = wrapped.size() * LINE + 2 * PADDING - 2;
         int left = (graphics.guiWidth() - width) / 2;
-        int top = graphics.guiHeight() / 2 + BELOW_CROSSHAIR;
+        int top = Math.max(0, Math.min(graphics.guiHeight() / 2 + BELOW_CROSSHAIR, graphics.guiHeight() - height));
         graphics.fill(left, top, left + width, top + height, BACKGROUND);
         graphics.outline(left, top, width, height, BORDER);
         for (int i = 0; i < wrapped.size(); i++) {

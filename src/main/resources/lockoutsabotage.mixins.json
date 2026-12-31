@@ -4,6 +4,9 @@
   "package": "io.github.potterplaysgames.lockoutsabotage.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
+    "BingoGameModesMixin",
+    "BingoMenuMixin",
+    "BingoStateMixin",
     "ItemStackMixin",
     "ServerLevelMixin",
     "ServerPlayerMixin",

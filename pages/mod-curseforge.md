@@ -86,7 +86,7 @@ You need at least one player on each team. Run these commands:
 
 ## Settings
 
-The main settings are on the wall in Bingo's lobby, right above Bingo's own options, while Lockout is on. For all of them, open your inventory, click **Settings** on the Handicap panel, then **Lockout Sabotage...**. Changes save by themselves and apply right away, even during a match. Whoever may change Handicap's game rules can change these too: operators and the host, unless you let everyone.
+In Bingo's lobby, turn on Lockout and press the red **Sabotage** button on the options wall. It has the main settings and a list to turn each handicap on or off. For all of them, open your inventory, click **Settings** on the Handicap panel, then **Lockout Sabotage...**. Changes save by themselves and apply right away, even during a match. Whoever may change Handicap's game rules can change these too: operators and the host, unless you let everyone.
 
 - **Sabotage every:** team goals needed for each sabotage (default 2)
 - **Limit per team:** the most each team can send in a match (default 4, or none)

@@ -1,9 +1,10 @@
 # Changelog
 
-## 0.5.2
+## 0.6.0
 
 - **New chores for "Work it off":** every handicap now has its own chore, like drinking milk for Brittle Bones or placing torches for Blind.
 - **Chore difficulty:** choose Easy, Medium (default) or Hard. Hard gives you 10 minutes for each chore, and a few handicaps have no way out at all.
+- **A Sabotage page in the lobby menu:** the settings above Bingo's wall are gone. Press the red **Sabotage** button next to "Features" instead. It opens a page with everything about sabotages, and another one to turn each handicap on or off.
 - Musical Chairs: dying no longer undoes a swap. Until the next swap, you come back where the last one put you.
 - Fixed: Distant Horizons kept showing the terrain of earlier rounds. Every new world now starts fresh.
 - Fixed: when hosting, Distant Horizons kept working on the old world after Next Round, so far terrain was missing in the new one.
