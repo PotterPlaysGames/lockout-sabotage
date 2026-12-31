@@ -11,6 +11,7 @@
     "HandicapInvoker",
     "HandicapListsMixin",
     "HandicapMixin",
+    "InventoryPanelMixin",
     "TrashSlotConfigMixin"
   ]
 }

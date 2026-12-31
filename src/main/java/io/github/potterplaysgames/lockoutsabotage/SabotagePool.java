@@ -1,6 +1,9 @@
 package io.github.potterplaysgames.lockoutsabotage;
 
 import io.github.potterplaysgames.lockoutsabotage.ExtraHandicaps.Extra;
+import io.github.potterplaysgames.lockoutsabotage.network.ExtrasPayload;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -8,7 +11,11 @@ import net.minecraft.server.level.ServerPlayer;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /** Everything a player can be sabotaged with: the Handicap mod's handicaps and this mod's own. */
@@ -17,6 +24,10 @@ final class SabotagePool {
     private final ExtraHandicaps extras;
     private final SabotageConfig config;
     private final ClashRules clashes;
+    /** Handicaps that each player may not know the name of. */
+    private final Map<UUID, Set<String>> secrets = new HashMap<>();
+    /** What each player's game was last told. Players with nothing are not in here. */
+    private final Map<UUID, ExtrasPayload> shown = new HashMap<>();
 
     SabotagePool(SabotageConfig config) {
         this.config = config;
@@ -107,12 +118,32 @@ final class SabotagePool {
     /**
      * With Handicap's stacking off, a new one replaces the old one, whichever mod each came from.
      *
+     * @param secret whether to keep them from knowing what it is
      * @return false if they could not be given it
      */
-    boolean give(ServerPlayer player, String id) {
+    boolean give(ServerPlayer player, String id, boolean secret) {
         if (!canGive(player, id)) {
             return false;
         }
+        Set<String> secretsNow = secrets.computeIfAbsent(player.getUUID(), key -> new HashSet<>());
+        if (secret) {
+            secretsNow.add(id);
+            show(player); // first, or its name could be in their list for a moment
+        } else {
+            secretsNow.remove(id);
+        }
+        if (!add(player, id, secret)) {
+            secretsNow.remove(id);
+            return false;
+        }
+        if (secret) {
+            // Also takes the place of Handicap's own message, which has the name in it
+            player.sendOverlayMessage(Component.translatable("lockoutsabotage.handicap.new", unknownName()));
+        }
+        return true;
+    }
+
+    private boolean add(ServerPlayer player, String id, boolean secret) {
         Extra extra = ExtraHandicaps.byId(id);
         if (extra == null) {
             boolean added = handicaps.give(player, id);
@@ -125,7 +156,29 @@ final class SabotagePool {
             handicaps.removeAll(player);
             extras.clear(player.level().getServer(), player.getUUID());
         }
-        return extras.give(player, extra);
+        return extras.give(player, extra, secret);
+    }
+
+    /** Whether this player is not supposed to know that they have it. */
+    boolean isSecret(ServerPlayer player, String id) {
+        return secrets.getOrDefault(player.getUUID(), Set.of()).contains(id);
+    }
+
+    /** What a secret handicap is called. */
+    static Component unknownName() {
+        return Component.literal("???").withStyle(ChatFormatting.RED, ChatFormatting.BOLD);
+    }
+
+    /** Sends what Handicap's lists need, but only if it changed. */
+    private void show(ServerPlayer player) {
+        UUID id = player.getUUID();
+        ExtrasPayload now = new ExtrasPayload(extras.heldBy(id),
+                secrets.getOrDefault(id, Set.of()).stream().sorted().toList());
+        ExtrasPayload nothing = new ExtrasPayload(List.of(), List.of());
+        ExtrasPayload before = now.equals(nothing) ? shown.remove(id) : shown.put(id, now);
+        if (!now.equals(before == null ? nothing : before) && ServerPlayNetworking.canSend(player, ExtrasPayload.TYPE)) {
+            ServerPlayNetworking.send(player, now);
+        }
     }
 
     void usedBlock(ServerPlayer player, BlockPos pos) {
@@ -133,11 +186,21 @@ final class SabotagePool {
     }
 
     void playerLeft(UUID player) {
-        extras.playerLeft(player);
+        shown.remove(player); // they keep what they have, but it has to be sent again if they come back
     }
 
     void tick(MinecraftServer server) {
         extras.tick(server);
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            Set<String> secret = secrets.get(player.getUUID());
+            if (secret != null) {
+                secret.removeIf(id -> !has(player, id));
+                if (secret.isEmpty()) {
+                    secrets.remove(player.getUUID());
+                }
+            }
+            show(player);
+        }
     }
 
     /** Handicap clears its own on death if it is set to. Ours follow the same setting. */
@@ -162,5 +225,6 @@ final class SabotagePool {
     void removeAllGiven(MinecraftServer server) {
         handicaps.removeAllGiven(server);
         extras.clearAll(server);
+        secrets.clear();
     }
 }

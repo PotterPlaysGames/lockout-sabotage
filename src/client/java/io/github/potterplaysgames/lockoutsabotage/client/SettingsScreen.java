@@ -1,5 +1,6 @@
 package io.github.potterplaysgames.lockoutsabotage.client;
 
+import io.github.potterplaysgames.lockoutsabotage.BingoModes;
 import io.github.potterplaysgames.lockoutsabotage.Escape;
 import io.github.potterplaysgames.lockoutsabotage.Setting;
 import io.github.potterplaysgames.lockoutsabotage.network.ChangeSettingPayload;
@@ -45,6 +46,7 @@ final class SettingsScreen extends Screen {
     /** What each widget needs to do when the server sends new settings. */
     private final List<Runnable> refreshers = new ArrayList<>();
     private SettingsPayload settings;
+    private BingoModes modes = BingoModes.ONLY_LOCKOUT;
     private Rows rows;
     private Button reset;
     private boolean sureAboutReset;
@@ -59,6 +61,11 @@ final class SettingsScreen extends Screen {
 
     private static boolean serverHasMod() {
         return Minecraft.getInstance().getConnection() != null && ClientPlayNetworking.canSend(OpenSettingsPayload.TYPE);
+    }
+
+    /** Comes before the settings, unless the server has an older version. */
+    void show(BingoModes newModes) {
+        modes = newModes;
     }
 
     /** New settings from the server. */
@@ -115,6 +122,8 @@ final class SettingsScreen extends Screen {
 
         rows.addHeading(text("bingo_modes"));
         rows.addPair(toggle(Setting.STEALING), toggle(Setting.HIDDEN_SQUARE_RETURNS));
+        rows.addPair(toggle(Setting.LINE_BONUS), toggle(Setting.SECRET_HANDICAPS));
+        rows.addPair(toggle(Setting.SINGLE_USE), null);
     }
 
     /** For settings where only one of the options can be on. */
@@ -224,7 +233,7 @@ final class SettingsScreen extends Screen {
         boolean workItOff = settings.values().size() > Setting.WORK_DIFFICULTY.ordinal()
                 && value(Setting.ESCAPE) == Escape.WORK_IT_OFF.ordinal();
         return new Setting.Situation(value(Setting.CHOICES), value(Setting.HIDDEN_SQUARE_CHANCE), vampiresOn(),
-                settings.stacking(), settings.inventory(), settings.replaceGoals(), workItOff);
+                settings.stacking(), modes, settings.inventory(), settings.replaceGoals(), workItOff);
     }
 
     private int value(Setting setting) {

@@ -106,16 +106,26 @@ class SabotageConfigTest {
 
     @Test
     void knowsWhichSettingsDoNothing() {
-        Setting.Situation all = new Setting.Situation(3, 50, true, true, true, true, true);
-        Setting.Situation none = new Setting.Situation(1, 0, false, false, false, false, false);
+        Setting.Situation all = new Setting.Situation(3, 50, true, true,
+                new BingoModes(true, true, true), true, true, true);
+        Setting.Situation none = new Setting.Situation(1, 0, false, false,
+                new BingoModes(true, false, false), false, false, false);
+        Setting.Situation noLockout = new Setting.Situation(3, 50, true, true,
+                new BingoModes(false, false, false), true, false, true);
         for (Setting setting : List.of(Setting.MYSTERY_BOX, Setting.AVOID_CLASHES, Setting.VAMPIRE_KILLS,
-                Setting.STEALING, Setting.HIDDEN_SQUARE_RETURNS, Setting.WORK_DIFFICULTY)) {
+                Setting.STEALING, Setting.HIDDEN_SQUARE_RETURNS, Setting.WORK_DIFFICULTY,
+                Setting.SECRET_HANDICAPS, Setting.SINGLE_USE)) {
             assertTrue(setting.isUseful(all), setting.id);
             assertFalse(setting.isUseful(none), setting.id);
         }
         assertTrue(Setting.CHOICES.isUseful(none));
         // Needs both
-        assertFalse(Setting.HIDDEN_SQUARE_RETURNS.isUseful(new Setting.Situation(3, 0, true, true, true, true, true)));
+        assertFalse(Setting.HIDDEN_SQUARE_RETURNS.isUseful(new Setting.Situation(3, 0, true, true,
+                new BingoModes(true, true, true), true, true, true)));
+        // Lines are for playing without Lockout, and stealing is for playing with it
+        assertTrue(Setting.LINE_BONUS.isUseful(noLockout));
+        assertFalse(Setting.STEALING.isUseful(noLockout));
+        assertFalse(Setting.LINE_BONUS.isUseful(all));
     }
 
     @Test

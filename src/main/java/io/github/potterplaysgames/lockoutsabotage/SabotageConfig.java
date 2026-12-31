@@ -42,6 +42,12 @@ public final class SabotageConfig {
     public boolean stealing = true;
     /** Replace Goals only: whether another square can be hidden once the last one was found. */
     public boolean hiddenSquareReturns = true;
+    /** Without Lockout only: whether the first team to finish a line gets a bonus sabotage. */
+    public boolean lineBonus = true;
+    /** Hidden Items mode only: whether a team is not told which handicap it got. */
+    public boolean secretHandicaps = true;
+    /** Consume Items mode only: whether each handicap can only be sent once in a match. */
+    public boolean singleUse = true;
     /** Whether sunlight can kill someone with the Vampire handicap. If not, it stops at 2 hearts. */
     public boolean vampireKills;
     public List<String> excludedHandicaps = List.of("inverted_vision", "stiff_neck", "dyslexia", "paraplegia");

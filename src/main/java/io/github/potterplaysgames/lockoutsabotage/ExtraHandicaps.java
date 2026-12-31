@@ -1,7 +1,5 @@
 package io.github.potterplaysgames.lockoutsabotage;
 
-import io.github.potterplaysgames.lockoutsabotage.network.ExtrasPayload;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -72,8 +70,6 @@ final class ExtraHandicaps {
     }
 
     private final Map<UUID, Victim> victims = new HashMap<>();
-    /** What each player's game was last told they have. Players with nothing are not in here. */
-    private final Map<UUID, List<String>> shown = new HashMap<>();
     private final SwapReturn returns = new SwapReturn();
     private final SabotageConfig config;
     private int now;
@@ -115,8 +111,11 @@ final class ExtraHandicaps {
         return victim != null && victim.extras.contains(extra);
     }
 
-    /** @return false if they already had it */
-    boolean give(ServerPlayer player, Extra extra) {
+    /**
+     * @param secret whether they are not told what it is
+     * @return false if they already had it
+     */
+    boolean give(ServerPlayer player, Extra extra, boolean secret) {
         Victim victim = victims.computeIfAbsent(player.getUUID(), id -> new Victim());
         if (!victim.extras.add(extra)) {
             return false;
@@ -124,6 +123,9 @@ final class ExtraHandicaps {
         HandicapEffect effect = newEffect(extra);
         if (effect != null) {
             victim.effects.put(extra, effect);
+        }
+        if (secret) {
+            return true;
         }
         player.sendOverlayMessage(Component.translatable("lockoutsabotage.handicap.new",
                 name(extra).copy().withStyle(ChatFormatting.RED, ChatFormatting.BOLD)));
@@ -228,23 +230,12 @@ final class ExtraHandicaps {
             }
             effectsOn(player).forEach(effect -> effect.tick(player));
         });
-        server.getPlayerList().getPlayers().forEach(this::show);
     }
 
-    /** Sends the list for Handicap's screens again only if it changed. */
-    private void show(ServerPlayer player) {
-        UUID id = player.getUUID();
-        Victim victim = victims.get(id);
-        List<String> ids = victim == null ? List.of() : victim.extras.stream().map(extra -> extra.id).toList();
-        List<String> before = ids.isEmpty() ? shown.remove(id) : shown.put(id, ids);
-        if (!ids.equals(before == null ? List.of() : before) && ServerPlayNetworking.canSend(player, ExtrasPayload.TYPE)) {
-            ServerPlayNetworking.send(player, new ExtrasPayload(ids));
-        }
-    }
-
-    /** They keep their handicaps, but the list has to be sent again if they come back. */
-    void playerLeft(UUID player) {
-        shown.remove(player);
+    /** By id. */
+    List<String> heldBy(UUID player) {
+        Victim victim = victims.get(player);
+        return victim == null ? List.of() : victim.extras.stream().map(extra -> extra.id).toList();
     }
 
     private void playTheme(MinecraftServer server, ServerPlayer star, Victim victim) {

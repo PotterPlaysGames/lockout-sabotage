@@ -14,7 +14,7 @@ import java.util.Set;
  * <p>A goal only counts if it was seen unclaimed first. That skips free spaces and anything a
  * player already had when the match began. Each goal counts once per match, so losing and
  * reclaiming one does not count again. In Inventory mode it counts once for each team, because
- * another team can take a goal that was lost.
+ * another team can take a goal that was lost. Without Lockout only the first team to get it counts.
  */
 public final class GoalTracker {
     /** @param stolenFrom the team that held it before, or null */
@@ -70,12 +70,12 @@ public final class GoalTracker {
         squares.keySet().retainAll(goals);
     }
 
-    void saveTo(SavedMatch saved) {
-        saved.squares = new HashMap<>(squares);
+    Map<String, Square> save() {
+        return new HashMap<>(squares);
     }
 
-    void restoreFrom(SavedMatch saved) {
+    void restore(Map<String, Square> saved) {
         squares.clear();
-        squares.putAll(saved.squares);
+        squares.putAll(saved);
     }
 }

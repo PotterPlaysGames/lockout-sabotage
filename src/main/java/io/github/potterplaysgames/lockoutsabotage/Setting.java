@@ -39,10 +39,19 @@ public enum Setting {
     /** For Bingo's Replace Goals. */
     HIDDEN_SQUARE_RETURNS("hidden_square_returns", Kind.SWITCH, 0, 1,
             config -> config.hiddenSquareReturns ? 1 : 0, (config, value) -> config.hiddenSquareReturns = value == 1),
-    /** The position in the {@link WorkDifficulty} enum. Last, because older versions go by the order. */
+    /** The position in the {@link WorkDifficulty} enum. */
     WORK_DIFFICULTY("work_difficulty", Kind.CHOICE, 0, WorkDifficulty.values().length - 1,
             config -> config.workDifficulty.ordinal(),
-            (config, value) -> config.workDifficulty = WorkDifficulty.values()[value]);
+            (config, value) -> config.workDifficulty = WorkDifficulty.values()[value]),
+    /** For playing without Lockout. */
+    LINE_BONUS("line_bonus", Kind.SWITCH, 0, 1,
+            config -> config.lineBonus ? 1 : 0, (config, value) -> config.lineBonus = value == 1),
+    /** For Bingo's Hidden Items mode. */
+    SECRET_HANDICAPS("secret_handicaps", Kind.SWITCH, 0, 1,
+            config -> config.secretHandicaps ? 1 : 0, (config, value) -> config.secretHandicaps = value == 1),
+    /** For Bingo's Consume Items mode. New settings go below it, because older versions go by the order. */
+    SINGLE_USE("single_use", Kind.SWITCH, 0, 1,
+            config -> config.singleUse ? 1 : 0, (config, value) -> config.singleUse = value == 1);
 
     public enum Kind {
         /** On or off. */
@@ -59,12 +68,13 @@ public enum Setting {
      * @param hiddenSquare the value of {@link #HIDDEN_SQUARE_CHANCE}
      * @param vampires     whether the Vampire handicap can be picked
      * @param stacking     whether Handicap lets players have more than one
+     * @param modes        which of Bingo's modes are on
      * @param inventory    whether Bingo's Inventory mode is on
      * @param replaceGoals whether Bingo's Replace Goals is on
      * @param workItOff    whether {@link #ESCAPE} is set to {@link Escape#WORK_IT_OFF}
      */
-    public record Situation(int choices, int hiddenSquare, boolean vampires, boolean stacking, boolean inventory,
-                            boolean replaceGoals, boolean workItOff) {
+    public record Situation(int choices, int hiddenSquare, boolean vampires, boolean stacking, BingoModes modes,
+                            boolean inventory, boolean replaceGoals, boolean workItOff) {
     }
 
     private static final String TEXTS = "lockoutsabotage.settings.";
@@ -102,9 +112,13 @@ public enum Setting {
             case MYSTERY_BOX -> now.choices() > 1; // it takes the place of the last choice, so there has to be another
             case AVOID_CLASHES -> now.stacking();
             case VAMPIRE_KILLS -> now.vampires();
-            case STEALING -> now.inventory();
+            case STEALING -> now.inventory() && now.modes().lockout();
             case HIDDEN_SQUARE_RETURNS -> now.replaceGoals() && now.hiddenSquare() > 0;
             case WORK_DIFFICULTY -> now.workItOff();
+            // Replace Goals takes squares away as soon as they are scored, so a line is never full
+            case LINE_BONUS -> !now.modes().lockout() && !now.replaceGoals();
+            case SECRET_HANDICAPS -> now.modes().hiddenItems();
+            case SINGLE_USE -> now.modes().consumeItems();
             default -> true;
         };
     }

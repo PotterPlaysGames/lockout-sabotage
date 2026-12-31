@@ -2,7 +2,7 @@
 
 How the mod is put together, how the two mods it links behave, and the rules it follows. See the [README](README.md) for how to play and build.
 
-A Minecraft add-on mod that links two existing mods, **Yet Another Bingo** (in its Lockout mode) and **Handicap**. Every second goal a team completes, the player who completed it is offered three random handicaps and picks one to inflict on the other team.
+A Minecraft add-on mod that links two existing mods, **Yet Another Bingo** (mainly its Lockout mode) and **Handicap**. Every second goal a team completes, the player who completed it is offered three random handicaps and picks one to inflict on the other team.
 
 ## Target
 
@@ -65,8 +65,9 @@ There is no "goal completed" event, so `BingoLink` checks the cards at the end o
 - Gives the player, goal and team. If teammates complete a goal in the same tick, an online one gets the credit.
 - `GAME_STARTED` and `GAME_ENDED` events mark the match. The winning goal arrives with `endedMatch` set to true.
 - A goal counts once per match, and only if it was seen unclaimed first.
-- Nothing is reported outside Lockout mode.
-- In Inventory mode a goal counts once for each team, and a claim says who held it before (`stolenFrom`).
+- Without Lockout every team can get a goal, but only the first one is reported. If two get it in the same tick, it is up to chance.
+- A second `GoalTracker` does the same for whole lines, only without Lockout (`lineFinished`).
+- With Lockout and Inventory mode together, a goal counts once for each team, and a claim says who held it before (`stolenFrom`).
 - Replace Goals swaps a goal in the same tick it is claimed. The entry kept from the last tick still says who got it.
 
 ## How the code fits together
@@ -78,6 +79,10 @@ There is no "goal completed" event, so `BingoLink` checks the cards at the end o
 - `network/` has the packets. `client/PickPanel` draws the panel and reads the keys (Z, X, C and V by default).
 - `client/SettingsScreen` is the settings menu, opened by a button that `HandicapScreenLink` adds to Handicap's settings screen. It asks the server for the settings, sends each change, and shows what the server answers.
 - `client/BingoScreenLink` draws "+ SABOTAGE" on Bingo's title screen button and adds a red `[SABOTAGE]` to the name of the world it makes. Essential's invites show that name. Bingo's own `[BINGO]` tag must stay first, because Bingo deletes finished worlds by it.
+- Bingo's modes each have a twist: `STEALING` (Inventory with Lockout), `HIDDEN_SQUARE_RETURNS` (Replace Goals), `LINE_BONUS` (no Lockout), `SECRET_HANDICAPS` (Hidden Items) and `SINGLE_USE` (Consume Items). `Setting.isUseful` knows when each one applies.
+- A secret handicap is shown as "???" everywhere its victims look: chat, Handicap's message and two lists, "Work it off" and the cure. `SabotagePool` knows which ones are secret, and `ExtrasPayload` tells the client.
+- With one team and no Lockout, nothing happens at all, because lots of people play bingo that way.
+- Do not add fields to packets that were in a released version, because players with another version could not read them. That is why `ModesPayload` is separate from `SettingsPayload`.
 - `LobbyMenu` adds the red "Sabotage" button to Bingo's options wall in the lobby, and draws the two pages behind it. Bingo has no API for that. `BingoGameModesMixin` makes its "Features" button half as wide, `LobbyMenu` finds the wall's display entities by their `bingo-` tag and spawns matching ones, and `BingoMenuMixin` takes Bingo's own page away while one of ours is open (`BingoWall` is the link between them). `BingoStateMixin` closes ours when Bingo has something to show, such as its warning. Nothing of it is saved with the world. `client/PanelTip` draws the description of the button a player looks at.
 - To see the lobby, press BINGO! on the title screen, or set `isLobbyMode` to true in Bingo's config on a dedicated server.
 - `Setting` lists what the menu can change and the allowed range. A new setting needs an entry there, a field in `SabotageConfig`, a widget in `SettingsScreen` and its texts.
@@ -119,7 +124,7 @@ Some pairs leave a player stuck: Amputated Leg only moves by jumping, and Parapl
 
 ## Version 1 (built)
 
-1. A team completes its second, fourth, sixth or eighth goal in **Lockout** mode. The player who completed it gets the pick. Ignore Bingo's other modes.
+1. A team completes its second, fourth, sixth or eighth goal in **Lockout** mode. The player who completed it gets the pick. (0.6.0 added the other modes.)
 2. The server picks three different handicaps. Skip any that are disabled or that no opponent can be given (they have it, or it clashes).
 3. That player sees a small panel with the three names and picks with a key.
 4. Every online member of the other team gets the chosen handicap.
@@ -148,7 +153,7 @@ All of these are in the settings menu.
 - **Mystery box:** takes the place of the last choice, if there are at least two. 2 in 4 gives two handicaps (one with stacking off), 1 in 4 gives one, 1 in 4 hits the opener.
 - **Cure:** an extra fourth choice, only when the team has a handicap. Removes one from everyone online on the team, wherever it came from.
 - **Work it off:** instead of the cure, never with it (both are the "Way out" setting, default Cure). Every handicap has its own chore, scaled by Easy, Medium or Hard. Finishing it removes that handicap from that player only. If another handicap makes it impossible, sneaking replaces it. On Hard there are 10 minutes for each chore, counted only while the player is online, and some milder handicaps have no way out. The list only shows chores that can still be done.
-- **Bingo's other modes:** in Inventory mode, taking a square another team lost gives a sabotage against that team at once (`stealing`). It uses the limit but not the progress to the next pick. In Replace Goals, a new square can be hidden after one is found (`hiddenSquareReturns`). With both on, goals are replaced before anyone can lose them.
+- **Bingo's other modes:** in Inventory mode with Lockout, taking a square another team lost gives a sabotage against that team at once (`stealing`). It uses the limit but not the progress to the next pick. In Replace Goals, a new square can be hidden after one is found (`hiddenSquareReturns`). With both on, goals are replaced before anyone can lose them.
 - `ClientLanguageMixin` adds a line to Bingo's own descriptions: any `lockoutsabotage.added_to.<key>` text goes after the text of `<key>`.
 - **Hidden square:** decided when the card is first seen. A bonus pick outside the limit. Which goal it is only goes in the debug log.
 - A timeout never picks the mystery box or the cure.

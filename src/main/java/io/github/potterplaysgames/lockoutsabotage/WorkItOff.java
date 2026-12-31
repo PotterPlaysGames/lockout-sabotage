@@ -117,7 +117,7 @@ final class WorkItOff {
     }
 
     private Component nameFor(ServerPlayer player, String handicap) {
-        boolean hidden = pool.heldBy(player).contains(HIDES_HANDICAPS);
+        boolean hidden = pool.isSecret(player, handicap) || pool.heldBy(player).contains(HIDES_HANDICAPS);
         return (hidden ? Component.literal("???") : pool.name(handicap).copy()).withStyle(ChatFormatting.RED);
     }
 

@@ -8,8 +8,10 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -29,6 +31,10 @@ public final class SavedMatch {
     public String hiddenSquare;
     /** Which goals have counted already, and who held them last. */
     public Map<String, GoalTracker.Square> squares = new HashMap<>();
+    /** The same for whole lines, which only matter without Lockout. */
+    public Map<String, GoalTracker.Square> lines = new HashMap<>();
+    /** Handicaps that were sent, for when each one can only be sent once. */
+    public Set<String> used = new HashSet<>();
     /** The Handicap mod saves who has what, but not which of it came from us. */
     public Map<UUID, List<String>> given = new HashMap<>();
 
@@ -38,7 +44,7 @@ public final class SavedMatch {
             if (Files.exists(file)) {
                 SavedMatch loaded = GSON.fromJson(Files.readString(file), SavedMatch.class);
                 if (loaded != null && loaded.progress != null && loaded.earned != null && loaded.given != null
-                        && loaded.squares != null) {
+                        && loaded.squares != null && loaded.lines != null && loaded.used != null) {
                     return loaded;
                 }
             }

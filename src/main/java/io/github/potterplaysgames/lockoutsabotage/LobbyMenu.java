@@ -57,8 +57,6 @@ import java.util.function.Consumer;
 final class LobbyMenu {
     /** What the menu needs from the match. */
     interface Host {
-        boolean isLockoutMode();
-
         int value(Setting setting);
 
         Setting.Situation situation();
@@ -219,7 +217,7 @@ final class LobbyMenu {
         boolean changedPage = BingoWall.hasChangedPage();
         if (!BingoWall.wasTicked()) {
             clear(); // there is no wall
-        } else if (changedPage || page != Page.BINGO && !host.isLockoutMode()) {
+        } else if (changedPage) {
             open(Page.BINGO, 0);
         }
         if (page == Page.BINGO && (mainPageButton == null || mainPageButton.isRemoved())) {
@@ -331,11 +329,8 @@ final class LobbyMenu {
     }
 
     private void layOutOpenButton() {
-        boolean lockout = host.isLockoutMode();
-        // Sabotages only happen in Lockout, so there is nothing to set without it
-        Component tip = text(lockout ? "open.tip" : "needs_lockout");
-        redButton(OPEN_X, BOTTOM_Y, OPEN_WIDTH, text("title"), lockout,
-                lockout ? new Open(Page.SETTINGS, 0) : new Blocked(tip), new Tip(text("title"), tip));
+        redButton(OPEN_X, BOTTOM_Y, OPEN_WIDTH, text("title"), new Open(Page.SETTINGS, 0),
+                new Tip(text("title"), text("open.tip")));
     }
 
     private void layOutSettings() {
@@ -348,7 +343,7 @@ final class LobbyMenu {
             y -= ROW + GAP;
             number(x, y, NUMBERS_WIDTH, setting, shortValue(setting));
         }
-        redButton(x, BOTTOM_Y, NUMBERS_WIDTH, text("handicaps"), true, new Open(Page.HANDICAPS, 0),
+        redButton(x, BOTTOM_Y, NUMBERS_WIDTH, text("handicaps"), new Open(Page.HANDICAPS, 0),
                 new Tip(text("handicaps"), text("handicaps.tip")));
 
         x += NUMBERS_WIDTH + GAP;
@@ -366,9 +361,11 @@ final class LobbyMenu {
         y = TITLE_Y - ROW - GAP;
         number(x, y, EXTRAS_WIDTH, Setting.HIDDEN_SQUARE_CHANCE, Component.translatable("options.generic_value",
                 Setting.HIDDEN_SQUARE_CHANCE.displayName(), shortValue(Setting.HIDDEN_SQUARE_CHANCE)));
-        for (Setting setting : List.of(Setting.HIDDEN_SQUARE_RETURNS, Setting.MYSTERY_BOX, Setting.STEALING)) {
+        for (Setting setting : List.of(Setting.HIDDEN_SQUARE_RETURNS, Setting.MYSTERY_BOX, Setting.STEALING,
+                Setting.LINE_BONUS, Setting.SECRET_HANDICAPS, Setting.SINGLE_USE)) {
             boolean useful = setting.isUseful(host.situation());
-            if (useful || setting == Setting.MYSTERY_BOX) { // the others are for modes that are off
+            // The others are for modes that are off. At most three of them are on together, which just fits.
+            if (useful || setting == Setting.MYSTERY_BOX) {
                 y -= ROW + GAP;
                 int value = host.value(setting);
                 Component tip = setting.tip(host.situation());
@@ -478,13 +475,12 @@ final class LobbyMenu {
     }
 
     /** A button that goes to one of our pages. */
-    private void redButton(double x, double y, double width, Component text, boolean useful, Action action, Tip tip) {
-        Block block = useful ? Blocks.CONCRETE.red() : Blocks.CONCRETE.gray();
+    private void redButton(double x, double y, double width, Component text, Action action, Tip tip) {
         // Brighter on our own page, to stand out from the red around it
-        parts.add(new Box(x, y, width, BOTTOM_ROW, block.defaultBlockState(),
+        parts.add(new Box(x, y, width, BOTTOM_ROW, Blocks.CONCRETE.red().defaultBlockState(),
                 page == Page.BINGO ? LIGHT_PAGE_BUTTON : LIGHT_OFF));
         parts.add(new Label(x + width / 2, y + BOTTOM_ROW / 2 - TEXT_SCALE / 7, TEXT_SCALE,
-                text.copy().withColor(useful ? TITLE_COLOR : OFF_COLOR), false));
+                text.copy().withColor(TITLE_COLOR), false));
         parts.add(new Button(x, y, width, BOTTOM_ROW, action, false));
         areas.add(new Area(x, y, width, BOTTOM_ROW, tip));
     }

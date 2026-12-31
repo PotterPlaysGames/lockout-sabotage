@@ -29,10 +29,13 @@ Each one can be turned off, and you can set how often a hidden square appears.
 
 ## More ways to play
 
-Lockout Sabotage also works with two of Yet Another Bingo's other options. Use them together with Lockout:
+Lockout Sabotage also has a twist for each of Yet Another Bingo's other modes. You can combine them, and turn each twist off:
 
-- **Inventory:** you lose a square if you lose its item. Steal a square another team lost and you get to sabotage them right away.
+- **Inventory (with Lockout):** you lose a square if you lose its item. Steal a square another team lost and you get to sabotage them right away.
 - **Replace Goals:** squares are swapped for new ones as soon as you score them. Each one still counts towards a sabotage, and a new hidden square can appear after one is found.
+- **Hidden Items:** you aren't told which handicap hit you, so you have to work it out.
+- **Consume Items:** handicaps get used up too. Each one can only be sent once per match.
+- **Without Lockout:** only the first team to get a square counts it, and the first to finish a line gets a bonus sabotage.
 
 ## What you can inflict
 
@@ -79,14 +82,14 @@ You need at least one player on each team. Run these commands:
 /bingo start
 ```
 
-- `/bingo options mode lockout` switches Lockout on **or off**. Check that it answers "Lockout", because this mod does nothing in other modes.
+- `/bingo options mode lockout` switches Lockout on **or off**. Check that it answers "Lockout".
 - Turning Handicap's timer off stops it from also handing out random handicaps.
 - Keep Handicap's **sync** setting off, or every sabotage hits your own team too.
 - For a gentler match, run `/handicap settings stacking off`. Each new handicap then replaces the last one, so a mystery box gives one handicap at most.
 
 ## Settings
 
-In Bingo's lobby, turn on Lockout and press the red **Sabotage** button on the options wall. It has the main settings and a list to turn each handicap on or off. For all of them, open your inventory, click **Settings** on the Handicap panel, then **Lockout Sabotage...**. Changes save by themselves and apply right away, even during a match. Whoever may change Handicap's game rules can change these too: operators and the host, unless you let everyone.
+In Bingo's lobby, press the red **Sabotage** button on the options wall. It has the main settings and a list to turn each handicap on or off. For all of them, open your inventory, click **Settings** on the Handicap panel, then **Lockout Sabotage...**. Changes save by themselves and apply right away, even during a match. Whoever may change Handicap's game rules can change these too: operators and the host, unless you let everyone.
 
 - **Sabotage every:** team goals needed for each sabotage (default 2)
 - **Limit per team:** the most each team can send in a match (default 4, or none)
@@ -100,6 +103,9 @@ In Bingo's lobby, turn on Lockout and press the red **Sabotage** button on the o
 - **Block bad combos:** stops anyone from having two handicaps that are too much together (default on). Only matters while stacking is on in Handicap.
 - **Stealing:** for Inventory, whether stealing a square gives a sabotage (default on)
 - **New hidden squares:** for Replace Goals, whether there can be another after one is found (default on)
+- **Line bonus:** for playing without Lockout, whether finishing a line first gives a bonus sabotage (default on)
+- **Secret handicaps:** for Hidden Items, whether teams aren't told what hit them (default on)
+- **Single-use handicaps:** for Consume Items, whether each one can only be sent once per match (default on)
 - **Handicaps you can pick:** turn each one on or off. "Vampire can kill" is next to Vampire (default off).
 
 To change which handicaps count as a bad combo, edit `clashingHandicaps` in `config/lockoutsabotage.json` on the server and restart it.

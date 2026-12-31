@@ -5,6 +5,7 @@ import io.github.potterplaysgames.lockoutsabotage.HandicapLink;
 import io.github.potterplaysgames.lockoutsabotage.LockoutSabotage;
 import io.github.potterplaysgames.lockoutsabotage.network.ClosePayload;
 import io.github.potterplaysgames.lockoutsabotage.network.ExtrasPayload;
+import io.github.potterplaysgames.lockoutsabotage.network.ModesPayload;
 import io.github.potterplaysgames.lockoutsabotage.network.OfferPayload;
 import io.github.potterplaysgames.lockoutsabotage.network.PanelTipPayload;
 import io.github.potterplaysgames.lockoutsabotage.network.SettingsPayload;
@@ -26,6 +27,11 @@ public class LockoutSabotageClient implements ClientModInitializer {
         HandicapLink.moveListOffScoreboard();
         HandicapScreenLink.register();
         BingoScreenLink.register();
+        ClientPlayNetworking.registerGlobalReceiver(ModesPayload.TYPE, (payload, context) -> {
+            if (context.client().gui.screen() instanceof SettingsScreen screen) {
+                screen.show(payload.modes());
+            }
+        });
         ClientPlayNetworking.registerGlobalReceiver(SettingsPayload.TYPE, (settings, context) -> {
             if (context.client().gui.screen() instanceof SettingsScreen screen) {
                 screen.show(settings);
@@ -45,13 +51,13 @@ public class LockoutSabotageClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(OfferPayload.TYPE, (offer, context) -> panel.show(offer));
         ClientPlayNetworking.registerGlobalReceiver(ClosePayload.TYPE, (close, context) -> panel.hide());
         ClientPlayNetworking.registerGlobalReceiver(TasksPayload.TYPE, (tasks, context) -> panel.showTasks(tasks.lines()));
-        ClientPlayNetworking.registerGlobalReceiver(ExtrasPayload.TYPE, (extras, context) -> ExtrasInLists.show(extras.ids()));
+        ClientPlayNetworking.registerGlobalReceiver(ExtrasPayload.TYPE, (extras, context) -> ExtrasInLists.show(extras));
         PanelTip tip = new PanelTip();
         ClientPlayNetworking.registerGlobalReceiver(PanelTipPayload.TYPE, (payload, context) -> tip.show(payload.lines()));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(() -> {
             panel.clear();
             tip.show(List.of());
-            ExtrasInLists.show(List.of());
+            ExtrasInLists.show(new ExtrasPayload(List.of(), List.of()));
         }));
         HudElementRegistry.addLast(LockoutSabotage.id("panel_tip"), tip);
         ClientTickEvents.END_CLIENT_TICK.register(panel::tick);

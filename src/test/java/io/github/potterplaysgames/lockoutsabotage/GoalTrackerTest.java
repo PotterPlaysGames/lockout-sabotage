@@ -82,13 +82,21 @@ class GoalTrackerTest {
     }
 
     @Test
+    void withoutLockoutOnlyTheFirstTeamCounts() {
+        update(card("egg", null));
+        assertEquals(Map.of("egg", "red"), update(card("egg", "red")));
+        // Both have it now, and which one is passed on is up to chance
+        assertEquals(Map.of(), update(card("egg", "blue")));
+        assertEquals(Map.of(), update(card("egg", "red")));
+    }
+
+    @Test
     void stealingIsRememberedOverARestart() {
         inventory(null);
         inventory("red");
-        SavedMatch saved = new SavedMatch();
-        tracker.saveTo(saved);
+        Map<String, GoalTracker.Square> saved = tracker.save();
         tracker.reset();
-        tracker.restoreFrom(saved);
+        tracker.restore(saved);
         assertEquals(List.of(), inventory("red"));
         assertEquals(List.of(new GoalTracker.Claim("egg", "blue", "red")), inventory("blue"));
     }

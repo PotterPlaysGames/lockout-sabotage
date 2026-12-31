@@ -4,6 +4,7 @@ import io.github.potterplaysgames.lockoutsabotage.network.ChangeSettingPayload;
 import io.github.potterplaysgames.lockoutsabotage.network.ChoosePayload;
 import io.github.potterplaysgames.lockoutsabotage.network.ClosePayload;
 import io.github.potterplaysgames.lockoutsabotage.network.ExtrasPayload;
+import io.github.potterplaysgames.lockoutsabotage.network.ModesPayload;
 import io.github.potterplaysgames.lockoutsabotage.network.OfferPayload;
 import io.github.potterplaysgames.lockoutsabotage.network.OpenSettingsPayload;
 import io.github.potterplaysgames.lockoutsabotage.network.PanelTipPayload;
@@ -41,6 +42,7 @@ public class LockoutSabotage implements ModInitializer {
         PayloadTypeRegistry.clientboundPlay().register(ClosePayload.TYPE, ClosePayload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(ChoosePayload.TYPE, ChoosePayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(TasksPayload.TYPE, TasksPayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(ModesPayload.TYPE, ModesPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(SettingsPayload.TYPE, SettingsPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(PanelTipPayload.TYPE, PanelTipPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(ExtrasPayload.TYPE, ExtrasPayload.CODEC);

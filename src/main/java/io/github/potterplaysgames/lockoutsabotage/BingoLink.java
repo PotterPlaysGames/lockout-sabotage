@@ -14,9 +14,13 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.scores.PlayerTeam;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -32,15 +36,29 @@ final class BingoLink {
         /** Called as soon as the card is known, and again if the server restarts during the match. */
         void cardReady(List<String> unclaimedGoals);
 
+        /** Without Lockout every team can get a goal, but only the first one is reported. */
         void goalClaimed(GoalClaim claim);
+
+        /** Only without Lockout, and only for the first team to finish each line. */
+        void lineFinished(GoalClaim claim);
 
         void matchEnded(MinecraftServer server);
     }
 
+    private static final int CARD_SIZE = 5;
+    private static final int LINES = 2 * CARD_SIZE + 2;
+
     private final Listener listener;
+    private final Random random = new Random();
     private final GoalTracker tracker = new GoalTracker();
+    /** The same, but for whole lines. */
+    private final GoalTracker lineTracker = new GoalTracker();
     /** What was on the card at the last check. */
     private Map<String, ICardEntryAccess> lastEntries = Map.of();
+    /** Each team's card at the last check. */
+    private Map<String, ICard> lastCards = Map.of();
+    /** Which teams had which goals at the last check. */
+    private Set<String> lastAchieved = Set.of();
     private List<String> unclaimed = List.of();
     private IBingoApi api;
     private boolean cardReported;
@@ -53,19 +71,19 @@ final class BingoLink {
         BingoEvents.INIT.register(newApi -> api = newApi);
         BingoEvents.CLOSE.register(ignored -> {
             api = null;
-            lastEntries = Map.of();
-            cardReported = false;
+            forgetCards();
         });
         BingoEvents.GAME_STARTED.register(event -> {
             tracker.reset();
-            lastEntries = Map.of();
-            cardReported = false;
+            lineTracker.reset();
+            forgetCards();
             listener.matchStarted(api.getServer());
         });
         BingoEvents.GAME_ENDED.register(event -> {
             // The winning goal ends the match before the end-of-tick check, so look once more.
             checkCards(true);
             tracker.reset();
+            lineTracker.reset();
             listener.matchEnded(api.getServer());
         });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
@@ -75,9 +93,25 @@ final class BingoLink {
         });
     }
 
+    private void forgetCards() {
+        lastEntries = Map.of();
+        lastCards = Map.of();
+        lastAchieved = Set.of();
+        cardReported = false;
+    }
+
     /** @return the running server, or null before it has started */
     MinecraftServer server() {
         return api == null ? null : api.getServer();
+    }
+
+    /** False for a player or a team playing alone. */
+    boolean hasSeveralTeams() {
+        int teams = 0;
+        for (IBingoTeam team : api.getTeams()) {
+            teams += team.getPlayers().isEmpty() ? 0 : 1;
+        }
+        return teams > 1;
     }
 
     /** Every other team with someone online, and how many goals it has. */
@@ -120,27 +154,39 @@ final class BingoLink {
             return;
         }
 
-        Map<String, String> owners = new LinkedHashMap<>();
+        Map<String, List<String>> holders = new LinkedHashMap<>();
+        Map<String, List<String>> lineHolders = new LinkedHashMap<>();
+        Map<String, ICard> cards = new HashMap<>();
+        Set<String> achieved = new HashSet<>();
         Map<String, ICardEntryAccess> entries = new LinkedHashMap<>();
         Map<String, IBingoTeam> teams = new LinkedHashMap<>();
         boolean canLose = false;
         for (IBingoTeam team : api.getTeams()) {
             ICard card = api.getCards().getTeamCard(team.getId());
-            if (card == null || !card.getOptions().isLockoutMode()) {
+            if (card == null) {
                 continue;
             }
-            canLose |= card.getOptions().isInventoryMode();
+            // Without Lockout, losing a goal does not give it to anyone else, so there is nothing to steal
+            canLose |= card.getOptions().isInventoryMode() && card.getOptions().isLockoutMode();
             teams.put(team.getId(), team);
+            cards.put(team.getId(), card);
             for (ICardEntryAccess entry : card.entries()) {
-                String goal = card.getId() + "/" + entry.getObjectiveId();
+                String goal = goalKey(card, entry);
                 entries.put(goal, entry);
-                // Teams share a card, so do not let the other team's null hide the owner
-                if (owners.get(goal) == null) {
-                    owners.put(goal, entry.hasTeamAchieved(team.getId()) ? team.getId() : null);
+                List<String> teamsWithGoal = holders.computeIfAbsent(goal, key -> new ArrayList<>());
+                if (entry.hasTeamAchieved(team.getId())) {
+                    teamsWithGoal.add(team.getId());
+                    achieved.add(goal + team.getId());
                 }
             }
+            findLines(team.getId(), card, lineHolders);
+            ICard lastCard = lastCards.get(team.getId());
+            if (lastCard != null && !lastCard.getId().equals(card.getId())) {
+                // A line can finish a card, and then the team has the next card already
+                findLines(team.getId(), lastCard, lineHolders);
+            }
         }
-        unclaimed = owners.keySet().stream().filter(goal -> owners.get(goal) == null)
+        unclaimed = holders.keySet().stream().filter(goal -> holders.get(goal).isEmpty())
                 .map(goal -> entries.get(goal).getObjectiveId()).distinct().toList();
         Map<String, ICardEntryAccess> onCard = Map.copyOf(entries);
 
@@ -148,19 +194,20 @@ final class BingoLink {
         // from the last tick still says who got it.
         lastEntries.forEach((goal, entry) -> {
             if (!onCard.containsKey(goal)) {
-                teams.keySet().stream().filter(entry::hasTeamAchieved).findFirst().ifPresent(team -> {
-                    owners.put(goal, team);
+                List<String> teamsWithGoal = teams.keySet().stream().filter(entry::hasTeamAchieved).toList();
+                if (!teamsWithGoal.isEmpty()) {
+                    holders.put(goal, teamsWithGoal);
                     entries.put(goal, entry);
-                });
+                }
             }
         });
         lastEntries = onCard;
 
-        if (!cardReported && !owners.isEmpty()) {
+        if (!cardReported && !holders.isEmpty()) {
             cardReported = true;
             listener.cardReady(unclaimed);
         }
-        List<GoalTracker.Claim> claims = tracker.update(owners, canLose);
+        List<GoalTracker.Claim> claims = tracker.update(pickOne(holders), canLose);
         if (isReplacingGoals()) {
             tracker.keepOnly(onCard.keySet());
         }
@@ -169,6 +216,78 @@ final class BingoLink {
             listener.goalClaimed(new GoalClaim(player, nameOf(player), entries.get(claim.goal()).getObjectiveId(),
                     claim.team(), matchEnded, claim.stolenFrom(), null));
         }
+        for (GoalTracker.Claim claim : lineTracker.update(pickOne(lineHolders), false)) {
+            IBingoTeam team = teams.get(claim.team());
+            UUID player = findFinisher(team, claim.goal(), cards.get(claim.team()));
+            listener.lineFinished(new GoalClaim(player, nameOf(player), claim.goal(), claim.team(), matchEnded));
+        }
+        lastCards = cards;
+        lastAchieved = achieved;
+    }
+
+    private static String goalKey(ICard card, ICardEntryAccess entry) {
+        return card.getId() + "/" + entry.getObjectiveId();
+    }
+
+    /** If several teams got something in the same tick, nobody was first, so it is up to chance. */
+    private Map<String, String> pickOne(Map<String, List<String>> holders) {
+        Map<String, String> owners = new LinkedHashMap<>();
+        holders.forEach((goal, teams) ->
+                owners.put(goal, teams.isEmpty() ? null : teams.get(random.nextInt(teams.size()))));
+        return owners;
+    }
+
+    // --- Lines. The rows come first, then the columns and the two diagonals ---
+
+    /** Adds every line of the card, and the team to the ones it has finished. Lockout has no line bonus. */
+    private static void findLines(String team, ICard card, Map<String, List<String>> lineHolders) {
+        if (card.getOptions().isLockoutMode()) {
+            return;
+        }
+        for (int line = 0; line < LINES; line++) {
+            List<String> teamsWithLine = lineHolders.computeIfAbsent(lineKey(card, line), key -> new ArrayList<>());
+            if (entriesOf(card, line).stream().allMatch(entry -> entry != null && entry.hasTeamAchieved(team))) {
+                teamsWithLine.add(team);
+            }
+        }
+    }
+
+    private static String lineKey(ICard card, int line) {
+        return card.getId() + "/line" + line;
+    }
+
+    private static List<ICardEntryAccess> entriesOf(ICard card, int line) {
+        List<ICardEntryAccess> entries = new ArrayList<>(); // can have nulls in it
+        for (int i = 0; i < CARD_SIZE; i++) {
+            if (line < CARD_SIZE) {
+                entries.add(card.objective(i, line));
+            } else if (line < 2 * CARD_SIZE) {
+                entries.add(card.objective(line - CARD_SIZE, i));
+            } else {
+                entries.add(card.objective(i, line == 2 * CARD_SIZE ? i : CARD_SIZE - 1 - i));
+            }
+        }
+        return entries;
+    }
+
+    /** Who got the goal that finished this line. */
+    private UUID findFinisher(IBingoTeam team, String lineKey, ICard card) {
+        ICard lastCard = lastCards.get(team.getId());
+        for (ICard candidate : lastCard == null ? List.of(card) : List.of(card, lastCard)) {
+            for (int line = 0; line < LINES; line++) {
+                if (!lineKey(candidate, line).equals(lineKey)) {
+                    continue;
+                }
+                for (ICardEntryAccess entry : entriesOf(candidate, line)) {
+                    UUID player = lastAchieved.contains(goalKey(candidate, entry) + team.getId())
+                            ? null : findPlayer(team, entry);
+                    if (player != null) {
+                        return player;
+                    }
+                }
+            }
+        }
+        return null;
     }
 
     /** Goals on the card that nobody has right now. */
@@ -185,17 +304,29 @@ final class BingoLink {
         return api != null && api.getCards().getActiveCard().getOptions().isInventoryMode();
     }
 
+    /** Players cannot see an item on the card until they find it. */
+    boolean isHiddenItemsMode() {
+        return api != null && api.getCards().getActiveCard().getOptions().isHiddenItemsMode();
+    }
+
+    /** Getting a goal uses up the item. */
+    boolean isConsumeItemsMode() {
+        return api != null && api.getCards().getActiveCard().getOptions().isConsumeItemsMode();
+    }
+
     /** Goals are swapped for new ones as soon as they are scored. */
     boolean isReplacingGoals() {
         return api != null && api.getOptions().getWinCondition() instanceof BingoWinCondition.ReplaceGoals;
     }
 
     void saveTo(SavedMatch saved) {
-        tracker.saveTo(saved);
+        saved.squares = tracker.save();
+        saved.lines = lineTracker.save();
     }
 
     void restoreFrom(SavedMatch saved) {
-        tracker.restoreFrom(saved);
+        tracker.restore(saved.squares);
+        lineTracker.restore(saved.lines);
     }
 
     /** If teammates completed it in the same tick, prefers one who is online to make a pick. */
