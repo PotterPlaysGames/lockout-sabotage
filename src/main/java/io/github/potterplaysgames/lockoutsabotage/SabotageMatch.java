@@ -253,8 +253,13 @@ final class SabotageMatch implements BingoLink.Listener, PickQueue.Handler, Lobb
         pool.playerDied(player);
     }
 
+    void playerRespawned(ServerPlayer player) {
+        pool.playerRespawned(player);
+    }
+
     void playerLeft(UUID player) {
         picks.disconnect(player);
+        pool.playerLeft(player);
         work.playerLeft(player);
     }
 
@@ -326,7 +331,7 @@ final class SabotageMatch implements BingoLink.Listener, PickQueue.Handler, Lobb
     public Setting.Situation situation() {
         return new Setting.Situation(config.choices, config.hiddenSquareChance,
                 !config.excludedHandicaps.contains(Setting.VAMPIRE), pool.isStackingOn(),
-                bingo.isInventoryMode(), bingo.isReplacingGoals());
+                bingo.isInventoryMode(), bingo.isReplacingGoals(), config.escape == Escape.WORK_IT_OFF);
     }
 
     @Override
@@ -510,7 +515,7 @@ final class SabotageMatch implements BingoLink.Listener, PickQueue.Handler, Lobb
             return false;
         }
         if (config.escape == Escape.WORK_IT_OFF) {
-            work.add(player, handicap);
+            work.add(player, handicap, config.workDifficulty);
         }
         save(bingo.server());
         return true;

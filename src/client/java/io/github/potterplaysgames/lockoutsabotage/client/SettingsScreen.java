@@ -1,5 +1,6 @@
 package io.github.potterplaysgames.lockoutsabotage.client;
 
+import io.github.potterplaysgames.lockoutsabotage.Escape;
 import io.github.potterplaysgames.lockoutsabotage.Setting;
 import io.github.potterplaysgames.lockoutsabotage.network.ChangeSettingPayload;
 import io.github.potterplaysgames.lockoutsabotage.network.OpenSettingsPayload;
@@ -110,7 +111,7 @@ final class SettingsScreen extends Screen {
         rows.addPair(cycle(Setting.TARGET), toggle(Setting.AVOID_CLASHES));
         rows.addPair(slider(Setting.HIDDEN_SQUARE_CHANCE, steps(Setting.HIDDEN_SQUARE_CHANCE, 10)),
                 toggle(Setting.MYSTERY_BOX));
-        rows.addPair(cycle(Setting.ESCAPE), null);
+        rows.addPair(cycle(Setting.ESCAPE), cycle(Setting.WORK_DIFFICULTY));
 
         rows.addHeading(text("bingo_modes"));
         rows.addPair(toggle(Setting.STEALING), toggle(Setting.HIDDEN_SQUARE_RETURNS));
@@ -126,6 +127,7 @@ final class SettingsScreen extends Screen {
         refreshers.add(() -> {
             button.setValue(value(setting));
             button.active = settings.canEdit();
+            button.setVisible(setting.isUseful(situation()));
         });
         return button;
     }
@@ -135,9 +137,7 @@ final class SettingsScreen extends Screen {
                 .create(0, 0, WIDGET_WIDTH, 20, text(setting.id), (button, on) -> send(setting.id, on ? 1 : 0));
         refreshers.add(() -> {
             // Shows as off while another setting makes it do nothing, but the server remembers its value
-            boolean useful = setting.isUseful(new Setting.Situation(value(Setting.CHOICES),
-                    value(Setting.HIDDEN_SQUARE_CHANCE), vampiresOn(), settings.stacking(), settings.inventory(),
-                    settings.replaceGoals()));
+            boolean useful = setting.isUseful(situation());
             toggle.setValue(useful && value(setting) == 1);
             toggle.active = useful && settings.canEdit();
             toggle.setTooltip(tip(useful ? setting.id : setting.id + ".blocked"));
@@ -219,8 +219,17 @@ final class SettingsScreen extends Screen {
                 .anyMatch(handicap -> handicap.id().equals(Setting.VAMPIRE) && handicap.offered());
     }
 
+    private Setting.Situation situation() {
+        // A server with an older version does not know the difficulty
+        boolean workItOff = settings.values().size() > Setting.WORK_DIFFICULTY.ordinal()
+                && value(Setting.ESCAPE) == Escape.WORK_IT_OFF.ordinal();
+        return new Setting.Situation(value(Setting.CHOICES), value(Setting.HIDDEN_SQUARE_CHANCE), vampiresOn(),
+                settings.stacking(), settings.inventory(), settings.replaceGoals(), workItOff);
+    }
+
     private int value(Setting setting) {
-        return settings.values().get(setting.ordinal());
+        List<Integer> values = settings.values();
+        return setting.ordinal() < values.size() ? values.get(setting.ordinal()) : setting.min;
     }
 
     private static Component text(String key) {

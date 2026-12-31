@@ -214,6 +214,9 @@ final class LobbyPanel {
             addRow(parts, newAreas, ROW + GAP, List.of(Setting.GOALS_PER_SABOTAGE, Setting.MAX_SABOTAGES,
                     Setting.HIDDEN_SQUARE_CHANCE, Setting.MYSTERY_BOX));
             List<Setting> row = new ArrayList<>(List.of(Setting.ESCAPE, Setting.TARGET));
+            if (Setting.WORK_DIFFICULTY.isUseful(host.situation())) {
+                row.add(1, Setting.WORK_DIFFICULTY);
+            }
             for (Setting forMode : List.of(Setting.STEALING, Setting.HIDDEN_SQUARE_RETURNS)) {
                 if (forMode.isUseful(host.situation())) {
                     row.add(forMode);

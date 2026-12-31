@@ -32,6 +32,12 @@ public final class HandicapLink {
         }
     }
 
+    /** Handicap's Kleptomania means they can't get rid of items. */
+    public static boolean mustKeepItems(ServerPlayer player) {
+        HandicapState state = HandicapManager.state();
+        return state != null && state.has(player.getUUID(), Handicap.KLEPTOMANIA);
+    }
+
     boolean isSyncOn() {
         return HandicapManager.state().sync();
     }

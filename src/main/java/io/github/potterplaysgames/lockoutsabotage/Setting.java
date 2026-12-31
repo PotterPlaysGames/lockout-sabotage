@@ -38,7 +38,11 @@ public enum Setting {
             config -> config.stealing ? 1 : 0, (config, value) -> config.stealing = value == 1),
     /** For Bingo's Replace Goals. */
     HIDDEN_SQUARE_RETURNS("hidden_square_returns", Kind.SWITCH, 0, 1,
-            config -> config.hiddenSquareReturns ? 1 : 0, (config, value) -> config.hiddenSquareReturns = value == 1);
+            config -> config.hiddenSquareReturns ? 1 : 0, (config, value) -> config.hiddenSquareReturns = value == 1),
+    /** The position in the {@link WorkDifficulty} enum. Last, because older versions go by the order. */
+    WORK_DIFFICULTY("work_difficulty", Kind.CHOICE, 0, WorkDifficulty.values().length - 1,
+            config -> config.workDifficulty.ordinal(),
+            (config, value) -> config.workDifficulty = WorkDifficulty.values()[value]);
 
     public enum Kind {
         /** On or off. */
@@ -57,9 +61,10 @@ public enum Setting {
      * @param stacking     whether Handicap lets players have more than one
      * @param inventory    whether Bingo's Inventory mode is on
      * @param replaceGoals whether Bingo's Replace Goals is on
+     * @param workItOff    whether {@link #ESCAPE} is set to {@link Escape#WORK_IT_OFF}
      */
     public record Situation(int choices, int hiddenSquare, boolean vampires, boolean stacking, boolean inventory,
-                            boolean replaceGoals) {
+                            boolean replaceGoals, boolean workItOff) {
     }
 
     private static final String TEXTS = "lockoutsabotage.settings.";
@@ -99,6 +104,7 @@ public enum Setting {
             case VAMPIRE_KILLS -> now.vampires();
             case STEALING -> now.inventory();
             case HIDDEN_SQUARE_RETURNS -> now.replaceGoals() && now.hiddenSquare() > 0;
+            case WORK_DIFFICULTY -> now.workItOff();
             default -> true;
         };
     }

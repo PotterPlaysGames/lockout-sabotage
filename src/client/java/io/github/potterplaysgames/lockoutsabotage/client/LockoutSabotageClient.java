@@ -1,14 +1,19 @@
 package io.github.potterplaysgames.lockoutsabotage.client;
 
+import io.github.potterplaysgames.lockoutsabotage.DistantHorizonsLink;
 import io.github.potterplaysgames.lockoutsabotage.HandicapLink;
 import io.github.potterplaysgames.lockoutsabotage.LockoutSabotage;
 import io.github.potterplaysgames.lockoutsabotage.network.ClosePayload;
+import io.github.potterplaysgames.lockoutsabotage.network.ExtrasPayload;
 import io.github.potterplaysgames.lockoutsabotage.network.OfferPayload;
 import io.github.potterplaysgames.lockoutsabotage.network.PanelTipPayload;
 import io.github.potterplaysgames.lockoutsabotage.network.SettingsPayload;
 import io.github.potterplaysgames.lockoutsabotage.network.TasksPayload;
+import io.github.potterplaysgames.lockoutsabotage.network.WorldIdPayload;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientConfigurationConnectionEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientConfigurationNetworking;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
@@ -26,15 +31,27 @@ public class LockoutSabotageClient implements ClientModInitializer {
                 screen.show(settings);
             }
         });
+        ClientConfigurationConnectionEvents.INIT.register((handler, client) -> {
+            // The host's own game shares this with the server, which has set it already
+            if (!client.hasSingleplayerServer()) {
+                DistantHorizonsLink.setWorldId(null);
+            }
+        });
+        ClientConfigurationNetworking.registerGlobalReceiver(WorldIdPayload.TYPE,
+                (payload, context) -> DistantHorizonsLink.setWorldId(payload.id()));
+        ClientPlayNetworking.registerGlobalReceiver(WorldIdPayload.TYPE,
+                (payload, context) -> DistantHorizonsLink.setWorldId(payload.id()));
         PickPanel panel = new PickPanel();
         ClientPlayNetworking.registerGlobalReceiver(OfferPayload.TYPE, (offer, context) -> panel.show(offer));
         ClientPlayNetworking.registerGlobalReceiver(ClosePayload.TYPE, (close, context) -> panel.hide());
         ClientPlayNetworking.registerGlobalReceiver(TasksPayload.TYPE, (tasks, context) -> panel.showTasks(tasks.lines()));
+        ClientPlayNetworking.registerGlobalReceiver(ExtrasPayload.TYPE, (extras, context) -> ExtrasInLists.show(extras.ids()));
         PanelTip tip = new PanelTip();
         ClientPlayNetworking.registerGlobalReceiver(PanelTipPayload.TYPE, (payload, context) -> tip.show(payload.lines()));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(() -> {
             panel.clear();
             tip.show(List.of());
+            ExtrasInLists.show(List.of());
         }));
         HudElementRegistry.addLast(LockoutSabotage.id("panel_tip"), tip);
         ClientTickEvents.END_CLIENT_TICK.register(panel::tick);

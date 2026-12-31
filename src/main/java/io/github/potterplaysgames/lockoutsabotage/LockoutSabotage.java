@@ -3,6 +3,7 @@ package io.github.potterplaysgames.lockoutsabotage;
 import io.github.potterplaysgames.lockoutsabotage.network.ChangeSettingPayload;
 import io.github.potterplaysgames.lockoutsabotage.network.ChoosePayload;
 import io.github.potterplaysgames.lockoutsabotage.network.ClosePayload;
+import io.github.potterplaysgames.lockoutsabotage.network.ExtrasPayload;
 import io.github.potterplaysgames.lockoutsabotage.network.OfferPayload;
 import io.github.potterplaysgames.lockoutsabotage.network.OpenSettingsPayload;
 import io.github.potterplaysgames.lockoutsabotage.network.PanelTipPayload;
@@ -10,6 +11,7 @@ import io.github.potterplaysgames.lockoutsabotage.network.SettingsPayload;
 import io.github.potterplaysgames.lockoutsabotage.network.TasksPayload;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
@@ -42,8 +44,12 @@ public class LockoutSabotage implements ModInitializer {
         PayloadTypeRegistry.clientboundPlay().register(TasksPayload.TYPE, TasksPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(SettingsPayload.TYPE, SettingsPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(PanelTipPayload.TYPE, PanelTipPayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(ExtrasPayload.TYPE, ExtrasPayload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(OpenSettingsPayload.TYPE, OpenSettingsPayload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(ChangeSettingPayload.TYPE, ChangeSettingPayload.CODEC);
+
+        DistantHorizonsLink.register();
+        new WorldId().register();
 
         SabotageMatch match = new SabotageMatch(
                 SabotageConfig.load(FabricLoader.getInstance().getConfigDir().resolve(MOD_ID + ".json")));
@@ -76,6 +82,12 @@ public class LockoutSabotage implements ModInitializer {
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
             if (entity instanceof ServerPlayer player) {
                 match.playerDied(player);
+            }
+        });
+        ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, player, alive) -> {
+            // Leaving the End also counts as a respawn, but alive
+            if (!alive) {
+                match.playerRespawned(player);
             }
         });
         ServerLifecycleEvents.SERVER_STARTED.register(match::serverStarted);

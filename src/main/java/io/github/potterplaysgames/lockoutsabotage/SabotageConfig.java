@@ -34,6 +34,8 @@ public final class SabotageConfig {
     public boolean mysteryBox = true;
     /** How players can get rid of a handicap early. */
     public Escape escape = Escape.CURE;
+    /** Only used with {@link Escape#WORK_IT_OFF}. */
+    public WorkDifficulty workDifficulty = WorkDifficulty.MEDIUM;
     /** How likely it is that a match has a hidden square that gives a bonus sabotage, in percent. 0 means never. */
     public int hiddenSquareChance = 50;
     /** Inventory mode only: whether taking a goal from another team gives a sabotage against them straight away. */
@@ -202,6 +204,10 @@ public final class SabotageConfig {
         if (escape == null) {
             LockoutSabotage.LOGGER.warn("escape must be NONE, CURE or WORK_IT_OFF, using CURE");
             escape = Escape.CURE;
+        }
+        if (workDifficulty == null) {
+            LockoutSabotage.LOGGER.warn("workDifficulty must be EASY, MEDIUM or HARD, using MEDIUM");
+            workDifficulty = WorkDifficulty.MEDIUM;
         }
         if (hiddenSquareChance < 0 || hiddenSquareChance > 100) {
             LockoutSabotage.LOGGER.warn("hiddenSquareChance must be 0 to 100, using 50");

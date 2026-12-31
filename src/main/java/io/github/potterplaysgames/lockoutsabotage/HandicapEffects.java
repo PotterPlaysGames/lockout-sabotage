@@ -47,7 +47,7 @@ final class HandicapEffects {
     private HandicapEffects() {
     }
 
-    private static Component text(String key, Object... args) {
+    static Component text(String key, Object... args) {
         return Component.translatable("lockoutsabotage.handicap." + key, args);
     }
 
@@ -351,8 +351,13 @@ final class HandicapEffects {
         private static final int FIRST_SWAP = 60 * SECOND;
         private static final int BETWEEN_SWAPS = 5 * 60 * SECOND;
         private static final int WARNING = 10 * SECOND;
+        private final SwapReturn returns;
         private int ticksLeft = FIRST_SWAP;
         private ServerPlayer partner;
+
+        MusicalChairs(SwapReturn returns) {
+            this.returns = returns;
+        }
 
         @Override
         void tick(ServerPlayer player) {
@@ -374,6 +379,7 @@ final class HandicapEffects {
                 ticksLeft--;
             } else if (canMove(player) && canMove(partner)) {
                 swap(player, partner);
+                returns.swapped(player, BETWEEN_SWAPS);
                 partner = null;
                 ticksLeft = BETWEEN_SWAPS;
             }

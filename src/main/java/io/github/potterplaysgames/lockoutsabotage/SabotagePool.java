@@ -9,6 +9,7 @@ import net.minecraft.server.level.ServerPlayer;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.UUID;
 
 /** Everything a player can be sabotaged with: the Handicap mod's handicaps and this mod's own. */
 final class SabotagePool {
@@ -131,15 +132,21 @@ final class SabotagePool {
         extras.usedBlock(player, pos);
     }
 
+    void playerLeft(UUID player) {
+        extras.playerLeft(player);
+    }
+
     void tick(MinecraftServer server) {
         extras.tick(server);
     }
 
     /** Handicap clears its own on death if it is set to. Ours follow the same setting. */
     void playerDied(ServerPlayer player) {
-        if (!handicaps.isKeptOnDeath()) {
-            extras.clear(player.level().getServer(), player.getUUID());
-        }
+        extras.playerDied(player, !handicaps.isKeptOnDeath());
+    }
+
+    void playerRespawned(ServerPlayer player) {
+        extras.respawned(player);
     }
 
     void saveTo(SavedMatch saved) {

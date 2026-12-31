@@ -106,16 +106,16 @@ class SabotageConfigTest {
 
     @Test
     void knowsWhichSettingsDoNothing() {
-        Setting.Situation all = new Setting.Situation(3, 50, true, true, true, true);
-        Setting.Situation none = new Setting.Situation(1, 0, false, false, false, false);
+        Setting.Situation all = new Setting.Situation(3, 50, true, true, true, true, true);
+        Setting.Situation none = new Setting.Situation(1, 0, false, false, false, false, false);
         for (Setting setting : List.of(Setting.MYSTERY_BOX, Setting.AVOID_CLASHES, Setting.VAMPIRE_KILLS,
-                Setting.STEALING, Setting.HIDDEN_SQUARE_RETURNS)) {
+                Setting.STEALING, Setting.HIDDEN_SQUARE_RETURNS, Setting.WORK_DIFFICULTY)) {
             assertTrue(setting.isUseful(all), setting.id);
             assertFalse(setting.isUseful(none), setting.id);
         }
         assertTrue(Setting.CHOICES.isUseful(none));
         // Needs both
-        assertFalse(Setting.HIDDEN_SQUARE_RETURNS.isUseful(new Setting.Situation(3, 0, true, true, true, true)));
+        assertFalse(Setting.HIDDEN_SQUARE_RETURNS.isUseful(new Setting.Situation(3, 0, true, true, true, true, true)));
     }
 
     @Test

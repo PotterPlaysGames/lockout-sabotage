@@ -90,6 +90,7 @@ They are stored in `config/lockoutsabotage.json` on the server. Restart it if yo
 - `hiddenSquareChance`: how likely a match has a hidden square, in percent, default 50. Use 0 for never.
 - `mysteryBox`: default true
 - `escape`: how players can lose a handicap early: `NONE`, `CURE` (default) or `WORK_IT_OFF`
+- `workDifficulty`: how hard the chores of `WORK_IT_OFF` are: `EASY`, `MEDIUM` (default) or `HARD`
 - `vampireKills`: whether sunlight can kill someone with Vampire, default false. If not, it stops at 2 hearts.
 - `avoidClashes`: whether `clashingHandicaps` is used, default true. The menu calls it "Block bad combos".
 - `clashingHandicaps`: groups of handicaps that are too much together. Nobody is given two from the same group at once.

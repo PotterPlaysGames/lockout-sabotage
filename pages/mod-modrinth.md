@@ -24,7 +24,7 @@ You have 15 seconds to choose, or a handicap is picked at random. Each team gets
 
 - **Mystery box (???):** it could give the other team two handicaps at once, or it could blow up in your own face.
 - **Cure:** if your team has a handicap, press **V** to use your pick on removing one instead.
-- **Work it off:** swap the cure for this in the settings, and every sabotage comes with a small task, like killing 5 mobs or mining 64 blocks. Finish it and you lose the handicap.
+- **Work it off:** swap the cure for this in the settings, and every sabotage comes with a chore, like killing mobs, mining blocks or catching fish. Pick Easy, Medium or Hard. Finish it and you lose the handicap.
 - **Hidden square:** one square on the card might secretly give a bonus sabotage. Nobody knows which until someone completes it.
 
 Each one can be turned off, and you can set how often a hidden square appears.
@@ -98,6 +98,7 @@ The main settings are on the wall in Bingo's lobby, right above Bingo's own opti
 - **Hidden square:** the chance that a match has one, from off to 100% (default 50%)
 - **Mystery box:** on or off (default on). Needs at least 2 choices.
 - **Way out:** how players can lose a handicap early: Cure, Work it off or None (default Cure)
+- **Chores:** Easy, Medium or Hard, for Work it off (default Medium)
 - **Block bad combos:** stops anyone from having two handicaps that are too much together (default on). Only matters while stacking is on in Handicap.
 - **Stealing:** for Inventory, whether stealing a square gives a sabotage (default on)
 - **New hidden squares:** for Replace Goals, whether there can be another after one is found (default on)

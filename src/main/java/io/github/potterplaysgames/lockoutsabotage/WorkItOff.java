@@ -37,9 +37,9 @@ final class WorkItOff {
     }
 
     /** Call this after they were given it. */
-    void add(ServerPlayer player, String handicap) {
+    void add(ServerPlayer player, String handicap, WorkDifficulty difficulty) {
         lastTotals.computeIfAbsent(player.getUUID(), id -> totals(player));
-        log.add(player.getUUID(), handicap, pool.heldBy(player));
+        log.add(player.getUUID(), handicap, pool.heldBy(player), difficulty);
         LockoutSabotage.LOGGER.info("Tasks: player={} {}", player.getGameProfile().name(), log.of(player.getUUID()));
         show(player);
     }
@@ -76,6 +76,8 @@ final class WorkItOff {
                 + stat(player, Stats.WALK_ON_WATER_ONE_CM) + stat(player, Stats.WALK_UNDER_WATER_ONE_CM));
         totals.put(WorkTask.JUMP, stat(player, Stats.JUMP));
         totals.put(WorkTask.SNEAK, stat(player, Stats.CROUCH_TIME));
+        totals.put(WorkTask.BREED, stat(player, Stats.ANIMALS_BRED));
+        totals.put(WorkTask.FISH, stat(player, Stats.FISH_CAUGHT));
         return totals;
     }
 
@@ -107,7 +109,7 @@ final class WorkItOff {
                 Component.translatable("lockoutsabotage.work." + job.task().id,
                         (hideNames ? Component.literal("???") : pool.name(job.handicap()).copy())
                                 .withStyle(ChatFormatting.RED),
-                        job.done(), job.task().goal)).toList();
+                        job.done(), job.goal())).toList();
         List<Component> before = lines.isEmpty() ? shown.remove(player.getUUID()) : shown.put(player.getUUID(), lines);
         if (!lines.equals(before == null ? List.of() : before) && ServerPlayNetworking.canSend(player, TasksPayload.TYPE)) {
             ServerPlayNetworking.send(player, new TasksPayload(lines));

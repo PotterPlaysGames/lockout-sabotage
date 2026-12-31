@@ -1,5 +1,7 @@
 package io.github.potterplaysgames.lockoutsabotage;
 
+import io.github.potterplaysgames.lockoutsabotage.network.ExtrasPayload;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -70,6 +72,9 @@ final class ExtraHandicaps {
     }
 
     private final Map<UUID, Victim> victims = new HashMap<>();
+    /** What each player's game was last told they have. Players with nothing are not in here. */
+    private final Map<UUID, List<String>> shown = new HashMap<>();
+    private final SwapReturn returns = new SwapReturn();
     private final SabotageConfig config;
     private int now;
 
@@ -87,7 +92,7 @@ final class ExtraHandicaps {
             case HOARDER -> new HandicapEffects.Hoarder();
             case STAGE_FRIGHT -> new HandicapEffects.StageFright();
             case BAD_WARRANTY -> new HandicapEffects.BadWarranty();
-            case MUSICAL_CHAIRS -> new HandicapEffects.MusicalChairs();
+            case MUSICAL_CHAIRS -> new HandicapEffects.MusicalChairs(returns);
             case VAMPIRE -> new HandicapEffects.Vampire(() -> config.vampireKills);
             case MAIN_CHARACTER, SQUEAKY_SHOES, OVERSHARER, CHEAP_TOOLS -> null;
         };
@@ -122,7 +127,7 @@ final class ExtraHandicaps {
         }
         player.sendOverlayMessage(Component.translatable("lockoutsabotage.handicap.new",
                 name(extra).copy().withStyle(ChatFormatting.RED, ChatFormatting.BOLD)));
-        // Handicap's list does not show ours, so tell them what it does
+        // Handicap's list only shows what it does in the inventory, so say it here too
         player.sendSystemMessage(name(extra).copy().withStyle(ChatFormatting.RED).append(": ")
                 .append(description(extra).copy().withStyle(ChatFormatting.GRAY)));
         return true;
@@ -146,6 +151,9 @@ final class ExtraHandicaps {
         if (effect != null) {
             effect.stop(server.getPlayerList().getPlayer(id));
         }
+        if (extra == Extra.MUSICAL_CHAIRS) {
+            returns.forget(id);
+        }
         if (extra == Extra.MAIN_CHARACTER) {
             // A copy, because stopping the music changes the list
             List.copyOf(victim.listeners.keySet())
@@ -159,6 +167,20 @@ final class ExtraHandicaps {
 
     void clearAll(MinecraftServer server) {
         List.copyOf(victims.keySet()).forEach(id -> clear(server, id));
+        returns.clear();
+    }
+
+    /** @param loses whether dying takes their handicaps away */
+    void playerDied(ServerPlayer player, boolean loses) {
+        returns.died(player);
+        if (loses) {
+            // Dying does not undo the last swap, even though there won't be another one
+            returns.keepWhile(player.getUUID(), () -> clear(player.level().getServer(), player.getUUID()));
+        }
+    }
+
+    void respawned(ServerPlayer player) {
+        returns.respawned(player);
     }
 
     int wear(ItemStack item, ServerPlayer player, int amount) {
@@ -182,6 +204,7 @@ final class ExtraHandicaps {
 
     void tick(MinecraftServer server) {
         now++;
+        returns.tick();
         // A copy for the same reason as above
         Map.copyOf(victims).forEach((id, victim) -> {
             ServerPlayer player = server.getPlayerList().getPlayer(id);
@@ -205,6 +228,23 @@ final class ExtraHandicaps {
             }
             effectsOn(player).forEach(effect -> effect.tick(player));
         });
+        server.getPlayerList().getPlayers().forEach(this::show);
+    }
+
+    /** Sends the list for Handicap's screens again only if it changed. */
+    private void show(ServerPlayer player) {
+        UUID id = player.getUUID();
+        Victim victim = victims.get(id);
+        List<String> ids = victim == null ? List.of() : victim.extras.stream().map(extra -> extra.id).toList();
+        List<String> before = ids.isEmpty() ? shown.remove(id) : shown.put(id, ids);
+        if (!ids.equals(before == null ? List.of() : before) && ServerPlayNetworking.canSend(player, ExtrasPayload.TYPE)) {
+            ServerPlayNetworking.send(player, new ExtrasPayload(ids));
+        }
+    }
+
+    /** They keep their handicaps, but the list has to be sent again if they come back. */
+    void playerLeft(UUID player) {
+        shown.remove(player);
     }
 
     private void playTheme(MinecraftServer server, ServerPlayer star, Victim victim) {

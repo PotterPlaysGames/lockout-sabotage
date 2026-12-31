@@ -102,7 +102,11 @@ There is no "goal completed" event, so `BingoLink` checks the cards at the end o
 - **Musical Chairs:** swaps with a random player in the same dimension after 1 minute, then every 5. Warns both 10 seconds ahead and waits until both are safe to move.
 - **Vampire:** 1 heart per second in sunlight without headwear, after 5 seconds of grace. Stops at 2 hearts unless `vampireKills` is on.
 - The bigger ones are classes in `HandicapEffects`, made in `ExtraHandicaps.newEffect`. Two mixins (`mixin/`) report tool wear and statistics through `HandicapHooks`.
-- They follow Handicap's stacking and keep-on-death settings, but do not show in Handicap's on-screen list.
+- They follow Handicap's stacking and keep-on-death settings.
+- `ExtrasInLists` on the client puts them in Handicap's two lists, through mixins on Handicap's own classes. Handicap has no API for that, so check it when Handicap updates.
+- `SwapReturn` brings Musical Chairs victims back to where the last swap put them if they die. It lets them go if that spot is unsafe or they die again within 15 seconds.
+- Distant Horizons keeps its terrain when Bingo makes a new world, and since 26.4 servers do not tell the client which world it is in. `WorldId` gives each world an id and `DistantHorizonsLink` gives each id its own folder.
+- TrashSlot, which the modpack has, would get around Kleptomania. Two optional mixins turn it off, one on each side.
 - Rejected: Chicken Magnet, and Butterfingers (too close to ADHD and Dementia)
 
 ### Excluded by default
@@ -143,7 +147,7 @@ All of these are in the settings menu.
 - **More than two teams:** a sabotage hits a random rival team by default, or the leading one, or all. It is decided when the pick is earned, and the panel names the team. With "You choose" (off by default) the player picks a team first, then the handicap, each with its own timer. A timeout on the team makes the whole pick random.
 - **Mystery box:** takes the place of the last choice, if there are at least two. 2 in 4 gives two handicaps (one with stacking off), 1 in 4 gives one, 1 in 4 hits the opener.
 - **Cure:** an extra fourth choice, only when the team has a handicap. Removes one from everyone online on the team, wherever it came from.
-- **Work it off:** instead of the cure, never with it (both are the "Way out" setting, default Cure). Each victim gets their own small task for each sabotage, avoiding ones their handicaps make too hard. Finishing it removes that handicap from that player only. Sneaking suits everyone, so there is always a task.
+- **Work it off:** instead of the cure, never with it (both are the "Way out" setting, default Cure). Each victim gets their own task for each sabotage (Easy, Medium or Hard), avoiding ones their handicaps make too hard. Finishing it removes that handicap from that player only. Sneaking suits everyone, so there is always a task.
 - **Bingo's other modes:** in Inventory mode, taking a square another team lost gives a sabotage against that team at once (`stealing`). It uses the limit but not the progress to the next pick. In Replace Goals, a new square can be hidden after one is found (`hiddenSquareReturns`). With both on, goals are replaced before anyone can lose them.
 - `ClientLanguageMixin` adds a line to Bingo's own descriptions: any `lockoutsabotage.added_to.<key>` text goes after the text of `<key>`.
 - **Hidden square:** decided when the card is first seen. A bonus pick outside the limit. Which goal it is only goes in the debug log.
